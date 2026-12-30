@@ -218,6 +218,7 @@ h3{font-size:var(--t3);line-height:1.25;font-weight:800;text-align:center}
 
 /* ---------- טפסים, חלונית מלמעלה (המקלדת לא מכסה את הכפתורים), הודעה ---------- */
 .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:8px 16px;border-radius:16px;background:var(--ac);color:var(--on);font-weight:800;font-size:var(--t2);line-height:1.2;text-align:center}
+.btn:disabled{opacity:.55}
 .btn.ghost{background:var(--solid);color:var(--ink);border:1px solid var(--edge);font-weight:700}
 .btn.danger{background:none;color:var(--bad);border:1px solid var(--bad)}
 .btn.wide{width:100%}
@@ -265,6 +266,17 @@ textarea.inp{min-height:96px;resize:none;line-height:1.4;display:block}
 .say .t b,.say .t span{display:block;overflow-wrap:anywhere;line-height:1.25}
 .say .t span{color:var(--mute)}
 .say .a{text-align:left}.say .a b{display:block;font-size:var(--t2)}.say .a span{color:var(--mute)}
+.say .alt{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 6px 2px}
+.say .alt span{color:inherit}
+.voC{display:grid;gap:8px;text-align:center;margin-bottom:12px}
+.voC .note{margin:0}
+.talk{position:relative;display:block;width:112px;height:112px;margin:26px auto 30px}
+.talk i,.talk b{position:absolute;inset:0;border-radius:50%}
+.talk i{background:var(--soft);transform:scale(.9);transition:transform .1s linear}
+.talk b{display:grid;place-items:center;background:var(--key);color:var(--mute);transition:background-color var(--m),color var(--m)}
+.talk svg{width:46px;height:46px}
+.talk.on b{background:var(--ac);color:var(--on)}
+.tkT{text-align:center;font-weight:700;font-size:var(--t2);line-height:1.35;min-height:2.7em;display:grid;place-items:center;overflow-wrap:anywhere}
 .say .rm{width:44px;height:44px;display:grid;place-items:center;color:var(--mute)}
 .imp{display:grid;grid-template-columns:44px 1fr auto;gap:2px 10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);text-align:start}
 .imp:first-child{border-top:0}
@@ -720,7 +732,7 @@ const SAY=(()=>{
   const FILL=new Set('של על עלה עלתה עלו שילמתי הוצאתי הוצאה קניתי לקחתי היה היתה הייתה עוד ועוד בערך זה את לי אז בסך הכל הכול תרשום תוסיף רשום ב ל עבור בשביל'.split(' '));
   const K={
     drink:'בירה בירות בר פאב קוקטייל קוקטיילים אלכוהול יין וויסקי ויסקי וודקה רום ג\'ין צאנג צ\'אנג צייסר צ\'ייסר צ\'ייסרים שוטים מסיבה מועדון באקט סאקה סוגו סוג\'ו לאו־לאו beer bar',
-    food:'פד־תאי פד צ\'אי אוכל ארוחה ארוחת ארוחות צהריים פאד־תאי פאד פו אורז נודלס מרק סושי ראמן קפה מסעדה פיצה המבורגר שווארמה פלאפל חומוס סלט פירות פרי מנגו קוקוס שייק מים קולה סופר סופרמרקט מכולת סבן חטיף חטיפים גלידה קינוח מאפה לחם כריך סנדוויץ\' סנדוויץ באן־מי באן עוף דג דגים בשר ביצים קארי תה מיץ דאמפלינג דים־סאם דוסה טאלי רוטי צ\'פאטי פנקייק מאמא נשנוש צ\'יפס טופו חביתה סטייק בראנץ\' אננס בננה food coffee dinner lunch breakfast',
+    food:'רמן פד־תאי פד צ\'אי אוכל ארוחה ארוחת ארוחות צהריים פאד־תאי פאד פו אורז נודלס מרק סושי ראמן קפה מסעדה פיצה המבורגר שווארמה פלאפל חומוס סלט פירות פרי מנגו קוקוס שייק מים קולה סופר סופרמרקט מכולת סבן חטיף חטיפים גלידה קינוח מאפה לחם כריך סנדוויץ\' סנדוויץ באן־מי באן עוף דג דגים בשר ביצים קארי תה מיץ דאמפלינג דים־סאם דוסה טאלי רוטי צ\'פאטי פנקייק מאמא נשנוש צ\'יפס טופו חביתה סטייק בראנץ\' אננס בננה food coffee dinner lunch breakfast',
     ride:'מונית טוקטוק טוק־טוק טוק גראב grab אובר uber בולט bolt אוטובוס רכבת מטרו סקייטריין סאבוויי אופנוע קטנוע אופניים דלק סירה מעבורת ואן מיניבוס נסיעה נסיעות הסעה סונגטאו שאטל חניה סליפר ריקשה הובלה taxi bus train',
     stay:'לינה מלון הוסטל גסטהאוס גסט־האוס אכסניה חדר לילה לילות אייר־בי־אנד־בי airbnb בונגלו צימר ריוקאן הומסטיי hostel hotel',
     fun:'אטרקציה אטרקציות טרק מוזיאון מקדש סיור מדריך צלילה שנורקל מופע הופעה קיאק קיאקים מסאז\' מסאז עיסוי ספא מפל מפלים פארק שיעור קורס סדנה אומגה סרט לופ כניסה מערה שייט יוגה תצפית גלישה טיובינג massage tour',
@@ -869,8 +881,113 @@ const SAY=(()=>{
     if(res.length>1&&segs[0][0]&&segs[0][0].t==='day'&&res[0].back&&!res.slice(1).some(r=>r.back))res.forEach(r=>r.back=res[0].back);
     return res;
   }
-  return {parse};
+  /* ---------- מה שנשמע ----------
+     מילים שהתמלול מחליף במטבע שנשמע כמוהן. מתקנים רק מיד אחרי מספר, ורק למטבע של המדינה שבה נמצאים */
+  const HEARD={
+    THB:['באט',/^(בת|בית|באת|בעט|בט|בד|בהט|פאט|בא|בתי|בהט|באד|וט|מבט)$/],VND:['דונג',/^(דונם|דון|דונק|דונגים|דוג|דונב|דום|לונג|דואג|דונים)$/],
+    LAK:['קיפ',/^(כיף|קיף|קיפה|כי|קי|גיפ|קים|קייף|טיפ|היפ|קיפי)$/],JPY:['ין',/^(יין|יינים|יאן|אין|הן|יען)$/],CNY:['יואן',/^(יואל|יואם|יון|יואב|יוון)$/],
+    KRW:['וון',/^(בון|און|וואן|ון|גוון|וונג)$/],INR:['רופי',/^(רופא|רופאי|רופיה|רופים|רופין|רופה|רופיי|רופיו)$/],LKR:['רופי',/^(רופא|רופאי|רופיה|רופים|רופין|רופה|רופיי|רופיו)$/]};
+  function heard(text,u){
+    const h=HEARD[u];if(!h)return text;
+    const t=text.split(/\s+/);
+    for(let i=1;i<t.length;i++){const w=bare(t[i]).replace(/,$/,''),p=t[i-1];if(/[.,!?]$/.test(p))continue;if(h[1].test(w)&&(digits(bare(p).replace(/^[א-ת]+-?/,''))!==null||look(p)))t[i]=t[i].replace(w,h[0])}
+    return t.join(' ').replace(/באשרא(?![א-ת])|ב-?אשרי(?![א-ת])/g,'באשראי').replace(/ב?מזומ(?![א-ת])/g,'במזומן');
+  }
+  /* רמזים לתמלול: מילים שנאמרות בטיול, לפי המדינה, ומה שכבר נרשם */
+  const HINT={TH:'פאד תאי, טום יאם, מאות באט, אלף באט, באט, סונגטאו',VN:'אלף דונג, מאות אלף דונג, דונג, באן מי, פו בו',LA:'אלף קיפ, מאות אלף קיפ, קיפ, נודלס',JP:'אלף ין, מאות ין, ין, ראמן, סושי, קונביני, ריוקאן',CN:'מאות יואן, יואן, נודלס, דים סאם',KR:'אלף וון, וון, ביבימבאפ',IN:'מאות רופי, רופי, צ\'אי, ריקשה, דוסה, טאלי',LK:'מאות רופי, אלף רופי, רופי, קוטו, טוקטוק'};
+  const HINTS='במזומן, באשראי, טוקטוק, הוסטל, גסטהאוס, מסאז\', קטנוע, ארוחת ערב, ארוחת בוקר, ארוחת צהריים, כביסה, גראב, סים, אוטובוס לילה';
+  const hints=(co,own=[])=>[HINT[co]||'',HINTS,...own.slice(0,8)].filter(Boolean).join(', ');
+  return {parse,heard,hints};
 })();
+/* ---------- דיבור: המיקרופון, ההורדה החד-פעמית והתמלול בצד ---------- */
+const VO=(()=>{
+  const CACHE='kesef-voice-1',MB=41,W1=[0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10];
+  const has=b=>{try{return WebAssembly.validate(new Uint8Array([...W1,...b]))}catch(e){return false}};
+  const simd=has([10,1,8,0,65,0,253,15,253,98,11]),rel=has([15,1,13,0,65,1,253,15,65,2,253,15,253,128,2,11]);
+  const wasm=rel?'tinyasr-relaxed.wasm':'tinyasr.wasm';
+  const FILES=[[wasm,rel?881201:885977],['silero_vad.onnx.gz',1936861],['he.tzf.gz',37799563]],ALL=FILES.reduce((t,f)=>t+f[1],0);
+  const url=f=>new URL('voice/'+f,location.href).href;
+  const can=!DEMO&&simd&&'caches' in window&&!!window.Worker&&!!window.DecompressionStream&&!!window.AudioWorkletNode&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+  let ready=false,dl=null,pct=0,onPct=null,w=null,rec=null,seq=0,broke=0;
+  const check=async()=>{if(!can)return false;try{const c=await caches.open(CACHE);for(const [f] of FILES)if(!await c.match(url(f)))return ready=false;return ready=true}catch(e){return false}};
+  /* מורידים פעם אחת, למקום שעדכון של האפליקציה לא מוחק */
+  function download(cb){
+    onPct=cb;if(dl){cb(pct);return dl}
+    dl=(async()=>{
+      const c=await caches.open(CACHE);let got=0;pct=0;
+      for(const [f,size] of FILES){
+        if(await c.match(url(f))){got+=size;continue}
+        const r=await fetch(url(f),{cache:'no-store'});if(!r.ok||!r.body)throw new Error(f+' '+r.status);
+        const rd=r.body.getReader(),parts=[];let n=0;
+        for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;pct=Math.min(99,Math.floor((got+n)/ALL*100));if(onPct)onPct(pct)}
+        if(n!==size&&!r.headers.get('content-encoding'))throw new Error(f+' '+n);
+        await c.put(url(f),new Response(new Blob(parts)));got+=n;
+      }
+      pct=100;ready=true;
+    })().finally(()=>{dl=null});
+    return dl;
+  }
+  /* המיקרופון, מונו ב-16 אלף דגימות לשנייה, עם סינון לפני הדילול */
+  const PROC=`registerProcessor('mic',class extends AudioWorkletProcessor{
+    constructor(){super();this.r=sampleRate/16000;this.h=Math.ceil(8*this.r);this.b=new Float32Array(0);this.t=this.h;this.o=new Float32Array(1280);this.n=0}
+    process(i){const c=i[0]&&i[0][0];if(!c)return true;
+      const b=new Float32Array(this.b.length+c.length);b.set(this.b);b.set(c,this.b.length);const r=this.r,h=this.h,k=Math.min(1,1/r)*.95;let t=this.t;
+      while(t+h<b.length){let s=0,g=0;const a=Math.ceil(t-h),z=Math.floor(t+h);
+        for(let j=a;j<=z;j++){const x=j-t,q=x*k*Math.PI,v=(x===0?1:Math.sin(q)/q)*(.5+.5*Math.cos(Math.PI*x/(h+1)));s+=b[j]*v;g+=v}
+        this.o[this.n++]=s/g;if(this.n===1280){this.port.postMessage(this.o.slice());this.n=0}t+=r}
+      const d=Math.max(0,Math.floor(t-h)-1);this.b=b.slice(d);this.t=t-d;return true}})`;
+  async function mic(cb){
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
+    let ctx=null;
+    try{
+      ctx=new AudioContext();const u=URL.createObjectURL(new Blob([PROC],{type:'text/javascript'}));
+      await ctx.audioWorklet.addModule(u);URL.revokeObjectURL(u);
+      const n=new AudioWorkletNode(ctx,'mic');n.port.onmessage=e=>cb(e.data);ctx.createMediaStreamSource(stream).connect(n);n.connect(ctx.destination); // הפלט שקט. בלי חיבור ליעד יש דפדפנים שלא מפעילים את העיבוד
+      if(ctx.state!=='running')await ctx.resume();
+    }catch(e){stream.getTracks().forEach(t=>t.stop());if(ctx)ctx.close();throw e}
+    return ()=>{stream.getTracks().forEach(t=>t.stop());ctx.close().catch(()=>{})};
+  }
+  const free=()=>{if(w&&!rec){w.terminate();w=null}};
+  /* הקלטה אחת. cb: open (המיקרופון פתוח), level, live(טקסט), busy, done(תוצאה), fail(סיבה). מחזיר finish ו-cancel */
+  function talk(o,cb){
+    const id=++seq;let shut=null,over=false,sent=false,words='',endT=0,sp=0,quiet=0,floor=1,slow=false;const T0=Date.now(),timers=[];
+    const stopMic=()=>{if(shut){shut();shut=null}timers.forEach(clearInterval)};
+    const end=()=>{over=true;stopMic();clearTimeout(endT);if(rec===me)rec=null};
+    const fail=e=>{if(over)return;end();if(w){w.terminate();w=null}
+      if(e==='worker'&&++broke>1){broke=0;ready=false;caches.delete(CACHE).catch(()=>{})} // פעמיים ברצף: כנראה הקובץ נפגם, מורידים מחדש
+      cb.fail(e)};
+    const finish=()=>{if(sent||over)return;sent=true;stopMic();clearTimeout(endT);cb.busy();w.postMessage({t:'stop',id})};
+    const me={finish,away:()=>fail('away'),cancel(){if(over)return;end();if(w)w.postMessage({t:'cancel',id})}};
+    if(rec)rec.cancel();rec=me;
+    if(!w)w=new Worker('voice/worker.js');
+    w.onerror=()=>fail('worker');
+    w.onmessage=({data:d})=>{
+      if(d.id!==id||over)return;
+      if(d.t==='error')return fail('worker');
+      if(d.t==='slow'){slow=true;return}
+      if(d.t==='text'){broke=0;end();cb.done(d);return}
+      if(d.t!=='live'||sent)return;
+      if(d.text!==words){words=d.text;clearTimeout(endT);endT=0;cb.live(words)}
+      // המשפט נגמר: אם כבר יש בו סכום מסיימים כמעט מיד, ואם לא נותנים עוד זמן להמשיך
+      if(d.end&&words&&!endT)endT=setTimeout(finish,o.enough(words)?600:2600);
+    };
+    w.postMessage({t:'start',id,wasm,ctx:o.ctx,cur:o.cur});
+    mic(pcm=>{
+      if(over||sent)return;
+      let s=0;for(const v of pcm)s+=v*v;const l=Math.sqrt(s/pcm.length);cb.level(Math.min(1,l*9));
+      // טלפון איטי: אין תמלול חי, אז הסוף נקבע לפי שקט
+      floor=Math.min(floor*1.01+1e-5,Math.max(l,1e-4));if(l>floor*3+.004){sp++;quiet=0}else quiet++;
+      if(slow&&sp>4&&quiet>16)finish();
+      w.postMessage({t:'pcm',id,pcm},[pcm.buffer]);
+    }).then(f=>{if(over||sent){f();return}shut=f;cb.open();timers.push(setInterval(()=>{const s=(Date.now()-T0)/1000;if(s>30||(s>9&&!words&&sp<5))finish()},500))})
+      .catch(e=>fail(e&&(e.name==='NotAllowedError'||e.name==='SecurityError')?'denied':'mic'));
+    return me;
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(rec)rec.away();free()}});
+  if(can)check();
+  return {can,MB,check,download,talk,free,get ready(){return ready},get loading(){return !!dl}};
+})();
+
 
 /* ---------- מסך ההוספה ---------- */
 let amt='',dateSel='today',customDate=null,hiddenAt=0,lockUntil=0,tipBase=null,tipPct=0,note='',nights=1;
@@ -1152,44 +1269,83 @@ const learn=n=>{ // אותה הערה שכבר תויגה פעם מקבלת את
   for(const t of [T,...S.trips])for(let i=t.items.length-1;i>=0;i--)if(t.items[i].n===n)return t.items[i].k;
   return null;
 };
-function openSay(){
-  let rows=[];
+/* איך קוראים משפט: אותו פענוח להקלדה, להכתבה ולדיבור */
+const sayRows=(text,alts=[])=>SAY.parse(text,{u:T.u,co:T.co,learn}).map(r=>({...r,p:r.p||T.pay,w:r.half?[r.w||T.buddies[0]||'החבר']:null,opts:(alts.find(a=>a.v*100===r.c)||{}).opts}));
+function saveSay(rows,heard){
+  const add=rows.map(r=>{if(r.w)r.w.forEach(addBuddy);return saveNew({c:r.c,u:r.u,k:r.k,p:r.p,n:r.n,dy:r.dy,tm:r.tm,d:addDays(today(),-r.back),sp:r.w?'half':'',w:r.w},true)});
+  save();closeSheet();renderAll();
+  const undo=()=>undoItems(add.map(a=>a.id)),one=i=>`${CAT[i.k].e} ${i.n?i.n+' ':''}${fmt(i.c,i.u)}`;
+  // אחרי דיבור רואים מה נרשם, לכמה שניות יותר, כדי שאפשר יהיה לתפוס טעות
+  if(heard){toast(add.length>3?`נשמרו ${add.length} הוצאות, ${fr(sumBy(add,mine))} ביחד`:`נשמר: ${add.map(one).join(', ')}${add.length===1?(add[0].p==='card'?', באשראי':', במזומן'):''}`,undo,8000);return}
+  toast(add.length>1?`נשמרו ${add.length} הוצאות, ${fr(sumBy(add,mine))} ביחד`:`${CAT[add[0].k].e} ${fmt(add[0].c,add[0].u)} נשמרו`,undo);
+}
+/* לדבר: המיקרופון נפתח, המילים מופיעות תוך כדי, וכשהמשפט נגמר זה נשמר לבד.
+   נשמר לבד רק מה שברור: יש סכום, הקטגוריה מוכרת, ומספר האפסים ודאי. אחרת מציגים ומחכים לאישור */
+const sayClear=(rows,h)=>h.sure!==false&&rows.length>0&&rows.every(r=>{const b=toB(r.c,r.u,r.p);return r.sure&&b>=toB(20,'ILS','card')&&(r.k==='big'||r.k==='stay'||b<=toB(150000,'ILS','card'))});
+function openTalk(){
   sheet(`<h3>מה הוצאת?</h3>
+    <button class="talk" id="tkGo" aria-label="סיימתי לדבר"><i id="tkLv"></i><b>${ic('mic')}</b></button>
+    <p class="tkT" id="tkT" aria-live="polite">פותחים את המיקרופון</p>
+    <p class="note" id="tkN">למשל "פאד תאי שמונים במזומן, מונית מאה וחמישים"</p>
+    <div class="row"><button class="btn ghost" id="tkKb">הקלדה במקום</button><button class="btn" id="tkOk" disabled>סיימתי לדבר</button></div>`);
+  const own=[...new Set(T.items.slice(-60).reverse().map(i=>i.n).filter(n=>n&&/^[א-ת' ]{4,24}$/.test(n)))],box=$('#sheetBox .talk');
+  const t=VO.talk({ctx:SAY.hints(T.co,own),cur:T.u,enough:s=>SAY.parse(SAY.heard(s,T.u),{u:T.u,co:T.co,learn}).length>0},{
+    open(){box.classList.add('on');$('#tkOk').disabled=false;$('#tkT').textContent='אפשר לדבר'},
+    level(v){$('#tkLv').style.transform=`scale(${1+v*.32})`},
+    live(s){$('#tkT').textContent=SAY.heard(s,T.u);$('#tkN').style.visibility='hidden'},
+    busy(){box.classList.remove('on');$('#tkLv').style.transform='';$('#tkOk').disabled=true;$('#tkOk').textContent='רגע, קוראים את זה'},
+    done(h){sheetOff=null;const text=SAY.heard(h.text,T.u),rows=sayRows(text,h.alts);if(sayClear(rows,h))saveSay(rows,true);else openSay({text,alts:h.alts,said:true})},
+    fail(e){sheetOff=null;if(e==='away'){closeSheet();return}openSay({err:e==='denied'?'המיקרופון חסום, אז מאשרים אותו בהגדרות האייפון או מקלידים כאן':e==='mic'?'המיקרופון לא נפתח, אז אפשר לנסות שוב או להקליד':'התמלול לא נפתח, אז אפשר לנסות שוב או להקליד'})},
+  });
+  sheetOff=()=>t.cancel();
+  $('#tkGo').onclick=$('#tkOk').onclick=()=>{if(!$('#tkOk').disabled)t.finish()};
+  $('#tkKb').onclick=()=>openSay();
+}
+function openSay({text='',alts=[],said=false,err=''}={}){
+  let rows=[];const offer=VO.can&&!VO.ready;
+  sheet(`<h3>מה הוצאת?</h3>${offer?`<div class="card voC"><b>🎙️ לדבר במקום להקליד</b><p class="note">מורידים את התמלול פעם אחת, ${VO.MB} מ"ב ועדיף ברשת Wi-Fi, ואז הוא עובד גם בלי אינטרנט. ההקלטה לא נשמרת ולא יוצאת מהטלפון.</p><span class="bar" id="voB" hidden><i></i></span><button class="btn" id="voGo">הורדת התמלול</button></div>`:''}
     <textarea id="sayIn" class="inp" placeholder="פאד תאי 80 במזומן, מונית 150" enterkeyhint="done"></textarea>
     <div id="sayRows" class="card flush" style="margin:12px 0 0" hidden></div>
-    <p class="note" id="sayNote" style="margin-top:10px">אפשר לכתוב, או לגעת במיקרופון של המקלדת ולדבר. כמה הוצאות ביחד זה בסדר.</p>
-    <div class="row"><button class="btn" id="sayGo" hidden></button></div>`);
-  const inp=$('#sayIn');
+    <p class="note" id="sayNote" style="margin-top:10px" aria-live="polite"></p>
+    <div class="row">${VO.ready?`<button class="btn ghost" id="sayMic">${said||err?'לדבר שוב':'לדבר'}</button>`:''}<button class="btn" id="sayGo" hidden></button></div>`);
+  const inp=$('#sayIn');inp.value=text;
+  if(VO.ready)$('#sayMic').onclick=openTalk;
+  if(offer){
+    const go=$('#voGo'),bar=$('#voB'),show=n=>{if(!go.isConnected)return;go.disabled=true;go.textContent=`מוריד, ${n}%`;bar.hidden=false;bar.firstElementChild.style.transform=`scaleX(${n/100})`};
+    const start=()=>{show(0);VO.download(show).then(()=>{if(!go.isConnected){toast('🎙️ התמלול מוכן');return}bar.hidden=true;go.disabled=false;go.textContent='להתחיל לדבר';go.onclick=openTalk},
+      ()=>{if(!go.isConnected)return;bar.hidden=true;go.disabled=false;go.textContent='לנסות שוב';$('.voC .note').textContent='ההורדה נעצרה באמצע, כנראה בגלל הרשת. אפשר לנסות שוב כשיש קליטה טובה.'})};
+    go.onclick=start;if(VO.loading)start();
+  }
   const draw=()=>{
     $('#sayRows').hidden=!rows.length;
     $('#sayRows').innerHTML=rows.map((r,i)=>{
       const b=toB(r.c,r.u,r.p),meta=[r.p==='cash'?'במזומן':'באשראי'];
       if(r.back)meta.push(dayName(addDays(today(),-r.back)));if(r.dy>1)meta.push(nightsTxt(r.dy));if(r.w)meta.push('חצי עם '+names(r.w));
       return `<div class="say" data-i="${i}"><button class="e" data-a="cat" aria-label="החלפת הקטגוריה, עכשיו ${CAT[r.k].n}">${CAT[r.k].e}</button><div class="t"><b>${esc(r.n||CAT[r.k].n)}</b><span>${esc(CAT[r.k].s||CAT[r.k].n)}, ${esc(meta.join(', '))}</span></div>
-        <div class="a"><b class="num">${fmt(r.c,r.u)}</b>${r.u!==T.base?`<span class="num">${fr(b)}</span>`:''}</div><button class="rm" data-a="rm" aria-label="הסרת השורה">${ic('x')}</button></div>`}).join('');
+        <div class="a"><b class="num">${fmt(r.c,r.u)}</b>${r.u!==T.base?`<span class="num">${fr(b)}</span>`:''}</div><button class="rm" data-a="rm" aria-label="הסרת השורה">${ic('x')}</button>${r.opts?`<div class="alt"><span>או</span>${r.opts.map(v=>`<button class="chip" data-a="amt" data-v="${v}"><span class="num">${fmt(v*100,r.u)}</span></button>`).join('')}</div>`:''}</div>`}).join('');
     $('#sayGo').hidden=!rows.length;$('#sayGo').textContent=rows.length>1?`שמירת ${rows.length} הוצאות`:'שמירת ההוצאה';
-    $('#sayNote').hidden=!!rows.length&&rows.every(r=>r.sure);
-    if(rows.length)$('#sayNote').textContent='הקטגוריה לא נכונה? נוגעים באייקון שלה, והיא מתחלפת.';
-    else if(inp.value.trim())$('#sayNote').textContent='חסר סכום, למשל "קפה 60" או "מאה וחמישים באט מונית"';
+    $('#sayNote').hidden=!!rows.length&&rows.every(r=>r.sure&&!r.opts);
+    if(!inp.value.trim())$('#sayNote').textContent=err||(said?'לא נשמע כלום, אז אפשר לדבר שוב או להקליד כאן':VO.ready?'כמה הוצאות ביחד זה בסדר.':'אפשר לכתוב, או לגעת במיקרופון של המקלדת ולדבר. כמה הוצאות ביחד זה בסדר.');
+    else if(rows.some(r=>r.opts))$('#sayNote').textContent='לא היה ברור כמה אפסים היו בסכום, אז כדאי לבדוק אותו לפני השמירה.';
+    else if(rows.length)$('#sayNote').textContent='הקטגוריה לא נכונה? נוגעים באייקון שלה, והיא מתחלפת.';
+    else $('#sayNote').textContent='חסר סכום, למשל "קפה 60" או "מאה וחמישים באט מונית"';
   };
   const read=()=>{
-    rows=SAY.parse(inp.value,{u:T.u,co:T.co,learn}).map(r=>({...r,p:r.p||T.pay,w:r.half?[r.w||T.buddies[0]||'החבר']:null}));draw();
+    rows=sayRows(inp.value,alts);draw();
   };
-  inp.oninput=read;inp.focus();
+  inp.oninput=read;read();if(!offer&&!said&&!err)inp.focus();
   $('#sayRows').onclick=e=>{
     const b=e.target.closest('button');if(!b)return;const i=+b.closest('.say').dataset.i;
     if(b.dataset.a==='rm')rows.splice(i,1);
+    else if(b.dataset.a==='amt'){const r=rows[i],was=r.c/100;r.c=+b.dataset.v*100;r.opts=[was,...r.opts].filter(v=>v*100!==r.c).sort((x,y)=>x-y)}
     else{const ks=CATS.map(c=>c.k);rows[i].k=ks[(ks.indexOf(rows[i].k)+1)%ks.length];rows[i].sure=true}
     draw();
   };
   $('#sayGo').onclick=()=>{
-    if(!rows.length)return;
-    const add=rows.map(r=>{if(r.w)r.w.forEach(addBuddy);return saveNew({c:r.c,u:r.u,k:r.k,p:r.p,n:r.n,dy:r.dy,tm:r.tm,d:addDays(today(),-r.back),sp:r.w?'half':'',w:r.w},true)});
-    save();closeSheet();renderAll();
-    toast(add.length>1?`נשמרו ${add.length} הוצאות, ${fr(sumBy(add,mine))} ביחד`:`${CAT[add[0].k].e} ${fmt(add[0].c,add[0].u)} נשמרו`,()=>undoItems(add.map(a=>a.id)));
+    if(rows.length)saveSay(rows);
   };
 }
-$('#sayBtn').addEventListener('click',openSay);
+$('#sayBtn').addEventListener('click',()=>VO.ready?openTalk():openSay());
 
 /* ---------- חלוקה ---------- */
 const addBuddy=n=>{n=str(n,20);if(n&&!T.buddies.includes(n))T.buddies.push(n);return n};
@@ -1761,8 +1917,10 @@ function reviewImport(rows){
 const coOn=d=>{const a=T.items.filter(i=>i.co&&i.d<=d).sort((x,y)=>x.d<y.d?1:-1)[0];return a?a.co:T.co};
 
 /* ---------- חלונית, הודעה, ניווט ---------- */
-let sheetLocked=false,lastFocus=null;
+let sheetLocked=false,lastFocus=null,sheetOff=null; // sheetOff: מה לעצור כשהחלונית נסגרת או מתחלפת (הקלטה)
+const offSheet=()=>{const f=sheetOff;sheetOff=null;if(f)f()};
 function sheet(html,locked){
+  offSheet();
   if(!$('#sheet').classList.contains('on'))lastFocus=document.activeElement;
   sheetLocked=!!locked;$('#sheetBox').onclick=null;hideToast();
   $('#sheetBox').innerHTML=html+(locked?'':`<button class="x" id="xBtn" aria-label="סגירה">${ic('x')}</button>`);
@@ -1770,6 +1928,7 @@ function sheet(html,locked){
   $('#sheetBox').scrollTop=0;$('#sheet').classList.add('on');$('#app').inert=true;
 }
 function closeSheet(){
+  offSheet();
   $('#sheet').classList.remove('on');sheetLocked=false;$('#app').inert=false;$('#sheetBox').onclick=null;
   if(document.activeElement)document.activeElement.blur();if(lastFocus&&lastFocus.isConnected&&lastFocus.focus)lastFocus.focus({preventScroll:true});maybeReload();
 }
@@ -1783,11 +1942,11 @@ $('#sheetBox').addEventListener('input',e=>{
 });
 let toastT;
 const hideToast=()=>{$('#toast').classList.remove('on');$('#toastUndo').onclick=null};
-function toast(msg,undo){
+function toast(msg,undo,ms){
   $('#toastMsg').textContent=msg;
   const u=$('#toastUndo'),el=$('#toast'),hide=hideToast;
   u.hidden=!undo;u.onclick=undo?()=>{hide();undo()}:null;el.classList.add('on');
-  clearTimeout(toastT);toastT=setTimeout(hide,undo?5000:3000);
+  clearTimeout(toastT);toastT=setTimeout(hide,ms||(undo?5000:3000));
 }
 function go(v){
   $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));

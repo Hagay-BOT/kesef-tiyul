@@ -1,7 +1,8 @@
 // REV: לשנות בכל פריסה של sw.js. הדף עצמו מתעדכן גם בלי זה (רענון ברקע)
-const REV='14';
+const REV='15';
 const CACHE='kesef-'+REV;
-const ASSETS=['./','./index.html','./manifest.webmanifest','./icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png'];
+const ASSETS=['./','./index.html','./manifest.webmanifest','./icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png','./voice/worker.js','./voice/core.js'];
+const VOICE='kesef-voice-1'; // המודל של התמלול, 41 מ"ב: נשאר גם כשהגרסה מתחלפת
 
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE)
@@ -11,7 +12,7 @@ self.addEventListener('install',e=>{
 // מוחקים רק מטמונים שלנו: באותו דומיין (hagay-bot.github.io) יושבות אפליקציות אחרות
 self.addEventListener('activate',e=>{
   e.waitUntil(caches.keys()
-    .then(ks=>Promise.all(ks.filter(k=>k.startsWith('kesef-')&&k!==CACHE).map(k=>caches.delete(k))))
+    .then(ks=>Promise.all(ks.filter(k=>k.startsWith('kesef-')&&k!==CACHE&&k!==VOICE).map(k=>caches.delete(k))))
     .then(()=>self.clients.claim()));
 });
 // הדף: מהמטמון מיד (נפתח גם בלי קליטה), ובמקביל מביאים גרסה טרייה לפעם הבאה.
@@ -21,6 +22,7 @@ self.addEventListener('fetch',e=>{
   if(r.method!=='GET')return;
   const u=new URL(r.url);
   if(u.origin!==location.origin)return;
+  if(/\/voice\/.*\.(gz|wasm)$/.test(u.pathname))return; // הדף שומר אותם בעצמו, פעם אחת
   if(r.mode==='navigate'){
     e.respondWith(caches.open(CACHE).then(async c=>{
       const hit=await c.match('./index.html');
