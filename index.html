@@ -186,6 +186,8 @@ h3{font-size:var(--t3);line-height:1.25;font-weight:800;text-align:center}
 .rowb .n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .rowb .v{font-weight:800;font-size:var(--t2)}
 .rowb .s{grid-column:2/-1;color:var(--mute)}
+.rowb .s.bad{color:var(--bad)}
+.rowb[aria-busy=true] .go{opacity:.35}
 .rowb .bar{grid-column:2/-1;height:8px}
 .rowb.off{opacity:.68}
 .rowb.off .n{text-decoration:line-through;font-weight:500}
@@ -517,24 +519,50 @@ function rateB(u,p){
 }
 const toB=(c,u,p)=>u===T.base?c:Math.max(1,Math.round(c*rateB(u,p)));
 const fromB=(b,u)=>u===T.base?b:Math.round(b/rateB(u,'cash'));
-async function refreshFx(force){
-  if(DEMO)return false;
-  if(!force&&S.fx.at&&Date.now()-S.fx.at<12*36e5)return false;
-  for(const url of ['https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/ils.min.json','https://latest.currency-api.pages.dev/v1/currencies/ils.min.json']){
+/* מקורות השערים לפי הסדר. כל מקור מחזיר תאריך ופונקציה של יחידות בשקל אחד, או נכשל ועוברים לבא אחריו.
+   1+2: fawazahmed0/currency-api, מתפרסם פעם ביום לפי UTC, בדרך כלל בין 04:00 ל-08:00. jsDelivr שומר את latest עד 7 ימים, לכן מבקשים קודם לפי תאריך
+   3: Frankfurter, שערים של בנקים מרכזיים. לכל מטבע יש תאריך משלו, והתאריך שמוצג הוא הישן מבין המטבעות של הטיול */
+const utc=h=>new Date(Date.now()-h*36e5).toISOString().slice(0,10);
+const FXJ='https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@',FXP='/v1/currencies/ils.min.json',fxDaily=j=>[j.date,u=>+j.ils[u.toLowerCase()]];
+const FXS=[
+  (get,day)=>get(FXJ+day+FXP).catch(()=>get(FXJ+'latest'+FXP)).then(fxDaily),
+  get=>get('https://latest.currency-api.pages.dev'+FXP).then(fxDaily),
+  get=>get('https://api.frankfurter.dev/v2/rates?base=ILS&quotes='+Object.keys(CUR).join()).then(a=>{
+    const m={};a.forEach(x=>{if(x.base==='ILS'&&DRE.test(x.date))m[x.quote]=x});
+    const d=(T?[T.base,T.u,...T.cos.map(c=>COUNTRY[c.k].c)]:['USD']).filter(u=>u!=='ILS').map(u=>m[u]?m[u].date:'').reduce(minD,utc(0));
+    return [d,u=>m[u]&&m[u].date>=S.fx.d?+m[u].rate:0];
+  }),
+];
+async function loadFx(day){
+  let best=null;
+  for(let i=0;i<FXS.length;i++){
+    if(best&&best.d>=(i<2?day:addDays(day,-1)))break;
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),7000); // חיבור תקוע לא מעכב את המקור הבא
     try{
-      const res=await fetch(url,{cache:'no-store'});if(!res.ok)continue;
-      const j=await res.json(),r={ILS:1};let n=0;
-      if(!j||!DRE.test(j.date)||!j.ils)continue;
-      for(const u of Object.keys(CUR)){
-        const v=+j.ils[u.toLowerCase()];
+      const [d,rate]=await FXS[i](u=>fetch(u,{cache:'no-store',signal:c.signal}).then(r=>r.ok?r.json():Promise.reject(r.status)),day),r={ILS:1};let n=0;
+      for(const u in CUR)if(u!=='ILS'){
+        const v=rate(u);
         // שער שקפץ פי 3 מהבסיס הוא תקלה במקור ולא שינוי אמיתי: נשארים עם הקודם
-        if(u!=='ILS'&&v>0&&v/FX0.r[u]<3&&v/FX0.r[u]>1/3){r[u]=v;n++}else if(u!=='ILS')r[u]=mk(u);
+        if(v>0&&v/FX0.r[u]<3&&v/FX0.r[u]>1/3){r[u]=v;n++}else r[u]=mk(u);
       }
-      if(n<10)continue;
-      S.fx={d:j.date,r,at:Date.now()};save();return true;
+      if(DRE.test(d)&&n>=10&&(!best||d>best.d))best={d,r};
     }catch(e){}
+    clearTimeout(t);
   }
-  return false;
+  if(!best){fxNo=Date.now();return 'off'}
+  const got=best.d>S.fx.d;
+  S.fx={...(got?best:S.fx),at:Date.now()};save();
+  return got?'new':'same';
+}
+/* new: הגיעו שערים חדשים. same: אין חדשים יותר. off: לא הייתה תשובה. ריק: לא היה צורך לבדוק
+   לבד בודקים רק כשאמור להיות תאריך חדש יותר, לכל היותר פעם בשעה, או דקה אחרי ניסיון שנכשל */
+let fxRun=null,fxNo=0;
+async function refreshFx(force){
+  if(DEMO)return '';
+  if(fxRun)return fxRun;
+  if(!force&&(S.fx.d>=utc(4)||Math.abs(Date.now()-S.fx.at)<36e5||Date.now()-fxNo<6e4))return '';
+  if(navigator.onLine===false)return 'off';
+  return fxRun=loadFx(utc(force?0:4)).finally(()=>{fxRun=null});
 }
 
 /* ---------- חלוקה. w: עם מי. כשמישהו אחר שילם, הוא הראשון ברשימה ---------- */
@@ -1714,13 +1742,30 @@ function renderTrip(){
       ${ws.length?'':'<p class="note" style="padding:0 16px 10px">כשמתחילים לספור מזומן, כל הוצאה יורדת ממנו לבד.</p>'}<div style="padding:8px 16px 14px"><button class="btn ghost wide" data-cash="${COUNTRY[T.co].c}">משיכה, המרה או ספירה</button></div></div>
     <div class="card flush"><h3 style="padding:14px 16px 6px">מדינות</h3>${T.cos.map(c=>{const C=COUNTRY[c.k],g=c.g||T.daily;
       return link(C.f,C.n,g?`${num(fr(g))} ליום`:'',C.c===T.base?'':num(rateTxt(C.c)),`data-co="${c.k}"`)}).join('')}
-      <div style="padding:8px 16px 14px"><button class="btn ghost wide" data-a="addco">הוספת מדינה</button><p class="note" id="fxTxt" style="margin-top:10px">${fxTxt()}</p></div></div>
+      <button class="rowb" id="fxGo" data-a="fx">${fxIn()}</button><div style="padding:8px 16px 14px"><button class="btn ghost wide" data-a="addco">הוספת מדינה</button></div></div>
     ${bs.length?`<div class="card flush"><h3 style="padding:14px 16px 6px">👥 חלוקה</h3>${bs.map(n=>link('👤',esc(balTxt(n,bal[n]||0)),bal[n]?num(fmt(Math.abs(bal[n]),T.base)):'','',`data-b="${esc(n)}"`)).join('')}</div>`:''}
     <div class="card flush"><h3 style="padding:14px 16px 6px">גיבוי</h3><p class="note" style="padding:0 16px 4px">${bkTxt()}</p><div class="row" style="padding:0 16px 14px"><button class="btn" data-a="backup">גיבוי עכשיו</button><button class="btn ghost" data-a="restore">שחזור מגיבוי</button></div></div>
     <div class="card flush"><button class="rowb" data-a="light" aria-pressed="${!!S.light}"><span class="e">☀️</span><span class="n">מסך בהיר, לשמש חזקה</span><span class="tick ${S.light?'on':''}">${ic('ok')}</span></button>${link('📄','ייצוא לאקסל','','','data-a="csv"')}${link('💳','ייבוא עסקאות אשראי','','','data-a="imp"')}
       <details data-f="rem" ${folds.has('rem')?'open':''}><summary><span class="e">🔔</span>תזכורת כל ערב, בלי אינטרנט${ic('down')}</summary><ol><li>באייפון פותחים את "קיצורים", עוברים ל"אוטומציה" ונוגעים בפלוס.</li><li>בוחרים "שעה ביום", 21:00, כל יום, "הפעל מיד".</li><li>מוסיפים את הפעולה "הצג התראה" עם הטקסט "לעדכן הוצאות".</li></ol></details></div>`;
 }
-const fxTxt=()=>`השערים מ-${dm(S.fx.d)}, ומתעדכנים לבד כשיש רשת.`;
+/* שורת השערים. fxSay: מה קרה אחרי נגיעה, עד שיוצאים מהמסך */
+let fxSay='';
+function fxIn(){
+  const n=diff(S.fx.d,today()),old=n>3&&!DEMO,d=`מ-${dm(S.fx.d)}`+(old?`, לפני ${daysTxt(n)}`:'');
+  const t={run:'רגע, מביאים שערים חדשים',new:`השערים עודכנו, ועכשיו הם ${d}`,same:`אין כרגע שערים חדשים יותר, אלה ${d}`,off:`החיבור לא הצליח, אז נשארו השערים ${d}, ואפשר לנסות שוב כשיש רשת`,demo:'בהדגמה השערים לא מתעדכנים'}[fxSay]
+    ||(old?`השערים ${d}, וכדאי לעדכן אותם כשיש רשת`:`השערים ${d}, ומתעדכנים לבד כשיש רשת`);
+  return `<span class="e">💱</span><span class="n">עדכון השערים</span>${ic('rep').replace('class="i"','class="i go"')}<span class="s ${old&&fxSay!=='run'?'bad':''}" id="fxTxt">${t}</span>`;
+}
+const showFx=()=>{const b=$('#fxGo');if(b){b.innerHTML=fxIn();b.setAttribute('aria-busy',fxSay==='run')}};
+// הסכומים מתעדכנים במקום, גם מאחורי חלון פתוח, והגלילה לא זזה
+function paintFx(r){
+  if(r==='new'&&T){const m=$('main'),y=m.scrollTop;renderUnder();if(T.base!=='ILS')renderSum();renderTrip();m.scrollTop=y}
+  showFx();
+}
+function askFx(){
+  if(fxSay==='run')return;
+  fxSay='run';showFx();refreshFx(1).then(r=>{fxSay=r||'demo';paintFx(r)});
+}
 function bkTxt(){
   const n=unbacked(),lb=S.lastBackup,d=lb?diff(ymd(new Date(lb)),today()):0;
   return !lb?'הנתונים שמורים רק בטלפון הזה, ועוד אין להם גיבוי.':`הגיבוי האחרון ${d<=0?'מהיום':d===1?'מאתמול':'לפני '+daysTxt(d)}${n?`, ומאז נוספו ${itemsTxt(n)}`:''}.`;
@@ -1728,7 +1773,7 @@ function bkTxt(){
 $('#trip').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.cash)openCash(d.cash);else if(d.co)openCountry(d.co);else if(d.b)openBuddy(d.b);
-  else if(d.a)({edit:()=>openTripForm(T),trips:openTrips,addco:openAddCo,backup:backupFile,restore:()=>openRestore(),csv:exportCsv,light:()=>{S.light=S.light?0:1;save();renderTheme();b.setAttribute('aria-pressed',!!S.light);b.querySelector('.tick').classList.toggle('on',!!S.light)},imp:openImport})[d.a]();
+  else if(d.a)({edit:()=>openTripForm(T),trips:openTrips,addco:openAddCo,fx:askFx,backup:backupFile,restore:()=>openRestore(),csv:exportCsv,light:()=>{S.light=S.light?0:1;save();renderTheme();b.setAttribute('aria-pressed',!!S.light);b.querySelector('.tick').classList.toggle('on',!!S.light)},imp:openImport})[d.a]();
 });
 function openAddCo(){
   sheet(`<h3>איזו מדינה להוסיף?</h3><div class="chips" id="acL">${restCo().map(k=>coChip(k)).join('')}</div>`);
@@ -1949,6 +1994,7 @@ function toast(msg,undo,ms){
   clearTimeout(toastT);toastT=setTimeout(hide,ms||(undo?5000:3000));
 }
 function go(v){
+  if(fxSay!=='run')fxSay='';
   $$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   $$('#tabs button').forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   $('main').scrollTop=0;if(v==='sum')renderSum();if(v==='list')renderList();if(v==='trip')renderTrip();
@@ -1973,7 +2019,8 @@ document.addEventListener('visibilitychange',()=>{
   if(hiddenAt&&Date.now()-hiddenAt>30*60e3&&!$('#sheet').classList.contains('on')){amt='';go('add')}
   renderAll();fx();if(reg)reg.update().catch(()=>{});maybeReload();
 });
-const fx=()=>refreshFx().then(ok=>{if(ok&&T&&!$('#sheet').classList.contains('on')){const m=$('main'),y=m.scrollTop;renderUnder();renderTrip();m.scrollTop=y}});
+const fx=()=>refreshFx().then(r=>{if(r==='new'){if(fxSay!=='run')fxSay='';paintFx(r)}});
+addEventListener('online',()=>{fxNo=0;fx()});
 
 document.addEventListener('gesturestart',e=>e.preventDefault()); // שתי אצבעות לא מגדילות את המסך
 
