@@ -1,5 +1,5 @@
 // REV: לשנות בכל פריסה של sw.js. הדף עצמו מתעדכן גם בלי זה (רענון ברקע)
-const REV='15';
+const REV='16';
 const CACHE='kesef-'+REV;
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png','./voice/worker.js','./voice/core.js'];
 const VOICE='kesef-voice-1'; // המודל של התמלול, 41 מ"ב: נשאר גם כשהגרסה מתחלפת

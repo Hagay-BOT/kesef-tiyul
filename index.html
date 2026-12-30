@@ -113,7 +113,7 @@ h3{font-size:var(--t3);line-height:1.25;font-weight:800;text-align:center}
 .seg.dim{opacity:.45}
 .quick{display:flex;gap:6px;justify-content:center}
 .chip{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 11px;border-radius:14px;background:var(--solid);border:1px solid var(--line);white-space:nowrap;min-width:44px;line-height:1.1}
-.chip span{overflow:hidden;text-overflow:ellipsis}
+.chip span{overflow:hidden;text-overflow:ellipsis;padding:.35em .12em;margin:-.35em -.12em} /* האימוג'י של אייפון גבוה מהשורה, והריפוד מונע ממנו להיחתך */
 .chip.on{background:var(--ac);color:var(--on);font-weight:700;border-color:transparent}
 #splitBtn,#noteBtn{min-width:0;flex:0 1 auto}
 .hint{text-align:center;font-weight:700}
@@ -1746,7 +1746,8 @@ function renderTrip(){
     ${bs.length?`<div class="card flush"><h3 style="padding:14px 16px 6px">👥 חלוקה</h3>${bs.map(n=>link('👤',esc(balTxt(n,bal[n]||0)),bal[n]?num(fmt(Math.abs(bal[n]),T.base)):'','',`data-b="${esc(n)}"`)).join('')}</div>`:''}
     <div class="card flush"><h3 style="padding:14px 16px 6px">גיבוי</h3><p class="note" style="padding:0 16px 4px">${bkTxt()}</p><div class="row" style="padding:0 16px 14px"><button class="btn" data-a="backup">גיבוי עכשיו</button><button class="btn ghost" data-a="restore">שחזור מגיבוי</button></div></div>
     <div class="card flush"><button class="rowb" data-a="light" aria-pressed="${!!S.light}"><span class="e">☀️</span><span class="n">מסך בהיר, לשמש חזקה</span><span class="tick ${S.light?'on':''}">${ic('ok')}</span></button>${link('📄','ייצוא לאקסל','','','data-a="csv"')}${link('💳','ייבוא עסקאות אשראי','','','data-a="imp"')}
-      <details data-f="rem" ${folds.has('rem')?'open':''}><summary><span class="e">🔔</span>תזכורת כל ערב, בלי אינטרנט${ic('down')}</summary><ol><li>באייפון פותחים את "קיצורים", עוברים ל"אוטומציה" ונוגעים בפלוס.</li><li>בוחרים "שעה ביום", 21:00, כל יום, "הפעל מיד".</li><li>מוסיפים את הפעולה "הצג התראה" עם הטקסט "לעדכן הוצאות".</li></ol></details></div>`;
+      <details data-f="rem" ${folds.has('rem')?'open':''}><summary><span class="e">🔔</span>תזכורת כל ערב, בלי אינטרנט${ic('down')}</summary><ol><li>באייפון פותחים את "קיצורים", עוברים ל"אוטומציה" ונוגעים בפלוס.</li><li>בוחרים "שעה ביום", 21:00, כל יום, "הפעל מיד".</li><li>מוסיפים את הפעולה "הצג התראה" עם הטקסט "לעדכן הוצאות".</li></ol></details></div>
+    <button class="btn danger wide" data-a="reset">איפוס כל הנתונים</button>`;
 }
 /* שורת השערים. fxSay: מה קרה אחרי נגיעה, עד שיוצאים מהמסך */
 let fxSay='';
@@ -1773,7 +1774,7 @@ function bkTxt(){
 $('#trip').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.cash)openCash(d.cash);else if(d.co)openCountry(d.co);else if(d.b)openBuddy(d.b);
-  else if(d.a)({edit:()=>openTripForm(T),trips:openTrips,addco:openAddCo,fx:askFx,backup:backupFile,restore:()=>openRestore(),csv:exportCsv,light:()=>{S.light=S.light?0:1;save();renderTheme();b.setAttribute('aria-pressed',!!S.light);b.querySelector('.tick').classList.toggle('on',!!S.light)},imp:openImport})[d.a]();
+  else if(d.a)({edit:()=>openTripForm(T),trips:openTrips,addco:openAddCo,fx:askFx,reset:askReset,backup:backupFile,restore:()=>openRestore(),csv:exportCsv,light:()=>{S.light=S.light?0:1;save();renderTheme();b.setAttribute('aria-pressed',!!S.light);b.querySelector('.tick').classList.toggle('on',!!S.light)},imp:openImport})[d.a]();
 });
 function openAddCo(){
   sheet(`<h3>איזו מדינה להוסיף?</h3><div class="chips" id="acL">${restCo().map(k=>coChip(k)).join('')}</div>`);
@@ -1845,6 +1846,22 @@ function openTripForm(t,first){
 function ask(title,txt,yes,fn,no){
   sheet(`<h3>${title}</h3><p class="note">${txt}</p><div class="row" style="margin-top:16px"><button class="btn" id="qNo">להשאיר</button><button class="btn danger" id="qYes">${yes}</button></div>`);
   $('#qYes').onclick=fn;$('#qNo').onclick=()=>no?no():closeSheet();$('#qNo').focus();
+}
+
+/* איפוס: הכול נמחק ומתחילים מטיול חדש. השערים, התמלול שירד ובחירת המסך הבהיר נשארים.
+   עשר שניות אפשר להתחרט, ורק אחר כך נמחקים התמונות והעותקים הישנים */
+function askReset(){
+  const k=S.trips.length,n=sumBy(S.trips,t=>t.items.length),u=unbacked();
+  ask('לאפס את כל הנתונים?',`${k===1?`הטיול "${esc(T.name)}"`:k+' טיולים'}${n?` עם ${itemsTxt(n)}`:''} ${k===1?'יימחק':'יימחקו'} מהטלפון, כולל התמונות. ${u?'חלק מההוצאות עוד לא בגיבוי, אז כדאי לגבות קודם.':'גיבוי ששלחת נשאר אצלך.'}`,'איפוס כל הנתונים',()=>{
+    const was=S;S={...fresh(),fx:was.fx,light:was.light};pick();resetView();save();closeSheet();openTripForm(null,true);
+    const t=setTimeout(()=>{
+      if(DEMO)return;
+      try{[KEY+'.prev',KEY+'.corrupt',OLD].forEach(x=>localStorage.removeItem(x))}catch(e){}
+      const ids=new Set(S.trips.flatMap(t=>t.items.map(i=>i.id)));PDB.keys().then(ks=>ks.filter(x=>!ids.has(x)).forEach(x=>PDB.del(x))).catch(()=>{});
+    },10500);
+    toast('כל הנתונים אופסו',()=>{clearTimeout(t);S=was;pick();save();closeSheet();renderAll();toast('הנתונים חזרו')},10000);
+  });
+  if(u){$('#qYes').parentElement.insertAdjacentHTML('beforebegin','<div class="row" style="margin-top:16px"><button class="btn ghost" id="qBk">גיבוי לפני האיפוס</button></div>');$('#qBk').onclick=backupFile}
 }
 
 /* ---------- גיבוי ושחזור ---------- */
