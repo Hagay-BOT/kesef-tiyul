@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#17130F">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -29,11 +29,13 @@
   --cash:#23784A;--card:#2F5FC4;--onp:#FFFFFF;--ok:#23784A;--bad:#B42D23;
   --shadow:0 1px 2px rgba(60,40,30,.06),0 6px 18px rgba(60,40,30,.06);color-scheme:light;
 }
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
+/* האצבע גוללת רק למעלה ולמטה: בלי תזוזה לצדדים ובלי הגדלה בטעות */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
+.scroller,.scroller *{touch-action:pan-x pan-y}
+html,body{height:100%;overflow:hidden}
 body{background:var(--bg);color:var(--ink);font:500 var(--t1)/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
-  touch-action:manipulation;-webkit-user-select:none;user-select:none;overscroll-behavior:none;-webkit-text-size-adjust:100%;
-  scrollbar-width:thin;scrollbar-color:var(--ac) transparent}
+  -webkit-user-select:none;user-select:none;overscroll-behavior:none;-webkit-text-size-adjust:100%;
+  scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--edge) 55%,transparent) transparent}
 input,textarea,select{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 [hidden]{display:none!important}
@@ -43,7 +45,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .num{font-family:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
 
 #app{display:flex;flex-direction:column;height:100%;height:100dvh;max-width:520px;margin:0 auto;padding-top:env(safe-area-inset-top)}
-main{flex:1;min-height:0;overflow-y:auto;container:main/size;-webkit-overflow-scrolling:touch}
+main{flex:1;min-height:0;overflow:hidden auto;container:main/size;-webkit-overflow-scrolling:touch}
 .view{display:none;padding:12px 16px 24px}
 .view.on{display:block}
 nav.tabs{display:flex;background:var(--solid);border-top:1px solid var(--line);padding:0 4px env(safe-area-inset-bottom)}
@@ -104,11 +106,10 @@ h3{font-size:var(--t3);line-height:1.25;font-weight:800;text-align:center}
 .pillBtn.on{background:var(--ac);color:var(--on)}
 .ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .seg{display:flex;background:var(--key);border-radius:14px;padding:3px;gap:2px}
-.seg button,.seg label{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 5px;border-radius:11px;color:var(--mute);white-space:nowrap;position:relative}
+.seg button{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 5px;border-radius:11px;color:var(--mute);white-space:nowrap;position:relative}
 .seg .on{background:var(--soft);color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 1.5px var(--ac)}
 .seg .on[data-p]{color:var(--onp);box-shadow:none}
 .seg .on[data-p=cash]{background:var(--cash)}.seg .on[data-p=card]{background:var(--card)}
-.seg input[type=date]{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0}
 .seg.dim{opacity:.45}
 .quick{display:flex;gap:6px;justify-content:center}
 .chip{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 11px;border-radius:14px;background:var(--solid);border:1px solid var(--line);white-space:nowrap;min-width:44px;line-height:1.1}
@@ -118,7 +119,8 @@ h3{font-size:var(--t3);line-height:1.25;font-weight:800;text-align:center}
 .hint{text-align:center;font-weight:700}
 .cats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 .cat{--c:#94A3B8;min-height:62px;border-radius:16px;border:1.5px solid color-mix(in srgb,var(--c) 46%,var(--line));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:700;white-space:nowrap;transition:transform var(--q)}
-.cat .e{font-size:26px;line-height:1.05}
+.cat .e{font-size:26px;line-height:1.2}
+.cat span+span{line-height:1.1}
 .cat:active,.pad button:active{transform:scale(.96)}
 .cat.hit{background:color-mix(in srgb,var(--c) 34%,var(--solid))}
 .pad{flex:1 0 194px;max-height:258px;margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:6px;direction:ltr}
@@ -143,20 +145,21 @@ h3{font-size:var(--t3);line-height:1.25;font-weight:800;text-align:center}
   .amount{grid-template-columns:44px 1fr 44px}.amount .side{width:44px;height:44px}
   .amt{font-size:42px;min-height:44px;line-height:44px}.amt.l8{font-size:38px}.amt.l10{font-size:32px}.amt.l12{font-size:28px}
   #v-add .seg{padding:0}
-  .cat{min-height:48px;gap:0;border-radius:14px}.cat .e{font-size:22px}
+  .cat{min-height:48px;gap:0;border-radius:14px}.cat .e{font-size:21px}
   .pad button{font-size:22px}
 }
 @container main (max-height:620px){
   #v-add.on{gap:3px;padding-top:3px;padding-bottom:4px}
   .tile{flex-direction:row;flex-wrap:wrap;align-items:center;gap:0 6px;min-height:44px}
   .tile b{font-size:18px}.tile .bar{width:100%;margin:0}
-  .cats{gap:4px}.cat{min-height:45px}
+  .cats{gap:4px}.cat{min-height:45px}.cat .e{line-height:1.1}
 }
 @media (max-width:360px){
   .quick{gap:5px}.quick .chip{padding:0 4px;font-size:15px}
   .cat{font-size:15px}
-  .seg button,.seg label{padding:0 2px;font-size:15px}
+  .seg button{padding:0 2px;font-size:15px}
   .facts{gap:6px}
+  .cal{gap:2px 0;margin:0 -15px}
 }
 
 /* ---------- סיכום ---------- */
@@ -169,13 +172,14 @@ h3{font-size:var(--t3);line-height:1.25;font-weight:800;text-align:center}
 .facts b{display:block;font-size:var(--t3);line-height:1.2;font-weight:800}
 .facts span{color:var(--mute)}
 .chart{position:relative;height:132px;display:flex;align-items:flex-end;gap:2px;direction:rtl;margin-top:12px;border-bottom:1px solid var(--edge)}
-.chart{cursor:pointer;touch-action:pan-y}
+.chart{cursor:pointer}
 .chart span.d{flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center;min-width:0}
 .chart i{display:block;width:100%;max-width:24px;border-radius:4px 4px 0 0;background:var(--ac)}
 .chart .on i{background:var(--ink)}
 .chart .goal{position:absolute;inset-inline:0;height:0;border-top:2px dashed var(--edge);pointer-events:none}
 .flags{display:flex;gap:2px;direction:rtl;height:26px;font-size:18px;margin-top:4px}
 .flags span{flex:1;min-width:0;overflow:visible;white-space:nowrap;display:flex;justify-content:center}
+.flags span:first-child{justify-content:flex-start}
 .rowb{display:grid;grid-template-columns:auto 1fr auto;gap:3px 10px;align-items:center;width:100%;text-align:start;padding:10px 16px;min-height:56px;border-top:1px solid var(--line)}
 .rowb:first-child{border-top:0}
 .rowb .e{font-size:22px;width:30px;text-align:center;line-height:1}
@@ -219,7 +223,7 @@ h3{font-size:var(--t3);line-height:1.25;font-weight:800;text-align:center}
 .btn.wide{width:100%}
 .row{display:flex;gap:10px;margin-top:10px;justify-content:center}
 .inp{width:100%;min-height:50px;padding:10px 12px;border-radius:14px;border:1.5px solid var(--edge);background:var(--solid);font-size:var(--t2);text-align:center;outline:none;-webkit-appearance:none;appearance:none}
-input[type=date].inp,input[type=time].inp{direction:ltr}
+input[type=time].inp{direction:ltr}
 .inp::-webkit-date-and-time-value{text-align:center}
 .inp:focus{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent)}
 .inp::placeholder{color:var(--mute);opacity:1}
@@ -231,9 +235,22 @@ textarea.inp{min-height:96px;resize:none;line-height:1.4;display:block}
 .sec{font-weight:800;font-size:var(--t2);text-align:center;margin:20px 0 8px}
 .note{color:var(--mute);text-align:center;line-height:1.45}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px}
-.sheet{position:fixed;inset:0;background:rgba(10,7,5,.66);display:flex;align-items:flex-start;justify-content:center;z-index:20;opacity:0;visibility:hidden;transition:opacity var(--m),visibility var(--m)}
-.sheet.on{opacity:1;visibility:visible}
-.sheet-box{position:relative;width:100%;max-width:520px;max-height:94%;overflow-y:auto;background:var(--bg);border-bottom:1px solid var(--line);border-radius:0 0 24px 24px;padding:calc(14px + env(safe-area-inset-top)) 16px 20px;transform:translateY(-24px);transition:transform var(--m) var(--ease)}
+.chips.g3{display:grid;grid-template-columns:repeat(var(--n,3),1fr)}.chips.g2{display:grid;grid-template-columns:1fr 1fr}
+.chips.g3 .chip,.chips.g2 .chip{white-space:normal;padding:4px 6px}
+/* לוח שנה בעברית. של האייפון מופיע בשפת הטלפון */
+.calh{display:flex;align-items:center;justify-content:space-between;font-size:var(--t2)}
+.calh button{width:48px;height:48px;display:grid;place-items:center;color:var(--ac)}
+.calh button:first-child svg{transform:rotate(180deg)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:44px;gap:2px;min-height:304px;align-content:start;text-align:center}
+.cal i{font-style:normal;color:var(--mute);align-self:center}
+.cal button{border-radius:12px;font-size:var(--t2);font-variant-numeric:tabular-nums}
+.cal button.now{box-shadow:inset 0 0 0 1.5px var(--ac)}
+.cal button.on{background:var(--ac);color:var(--on);font-weight:800}
+.cal button:disabled,.calh button:disabled{color:var(--mute);opacity:.45}
+.calBox{margin-bottom:12px;scroll-margin-bottom:92px}
+.sheet{position:fixed;inset:0;background:rgba(10,7,5,0);display:flex;align-items:flex-start;justify-content:center;z-index:20;visibility:hidden;transition:background-color var(--m),visibility var(--m)}
+.sheet.on{background:rgba(10,7,5,.66);visibility:visible}
+.sheet-box{position:relative;width:100%;max-width:520px;max-height:94%;overflow-y:auto;background:var(--bg);border-bottom:1px solid var(--line);border-radius:0 0 24px 24px;padding:calc(14px + env(safe-area-inset-top)) 16px 20px;transform:translateY(-102%);transition:transform var(--m) var(--ease)}
 .sheet.on .sheet-box{transform:none}
 .sheet-box>h3{margin-bottom:12px;padding:8px 48px 0}
 .x{position:absolute;top:calc(8px + env(safe-area-inset-top));inset-inline-end:10px;width:48px;height:48px;display:grid;place-items:center;color:var(--ink)}
@@ -262,7 +279,7 @@ textarea.inp{min-height:96px;resize:none;line-height:1.4;display:block}
 .step button{min-height:58px;border-radius:16px;background:var(--solid);border:1px solid var(--edge);display:grid;place-items:center}
 .step output{font-size:var(--t4);font-weight:800;text-align:center}
 .sw{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:54px;padding:8px 14px;border-radius:14px;border:1px solid var(--line);background:var(--solid);text-align:start;margin-bottom:12px}
-details{border-top:1px solid var(--line)}
+details{border-top:1px solid var(--line);scroll-margin-bottom:12px}
 details:first-child{border-top:0}
 summary .i{margin-inline-start:auto;width:20px;height:20px;color:var(--ac);transition:transform var(--q)}
 details[open]>summary .i{transform:rotate(180deg)}
@@ -314,7 +331,7 @@ details ol{padding:0 40px 14px 16px;text-align:start;display:flex;flex-direction
     <div class="under" id="under"></div>
     <div class="ctl">
       <div class="seg" id="paySeg"><button data-p="cash">💵 מזומן</button><button data-p="card">💳 אשראי</button></div>
-      <div class="seg" id="dateSeg"><button data-d="today">היום</button><button data-d="yday">אתמול</button><label data-d="pick"><span id="pickLbl">📅</span><input type="date" id="dateIn" aria-label="תאריך אחר"></label></div>
+      <div class="seg" id="dateSeg"><button data-d="today">היום</button><button data-d="yday">אתמול</button><button data-d="pick" id="pickBtn" aria-label="תאריך אחר">📅</button></div>
     </div>
     <div class="quick">
       <button class="chip" id="noteBtn"><span>📝 הערה</span></button>
@@ -432,12 +449,18 @@ const DOW=['ראשון','שני','שלישי','רביעי','חמישי','שיש�
 const dm=s=>{const [,m,d]=parts(s);return d+'.'+m};
 const dow=s=>{const [y,m,d]=parts(s);return new Date(y,m-1,d).getDay()};
 const dayName=s=>s===today()?'היום':s===addDays(today(),-1)?'אתמול':'יום '+DOW[dow(s)]+' '+dm(s);
+const dmy=s=>{const [y,m,d]=parts(s);return d+'.'+m+'.'+y};
+const MON=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
 const daysTxt=n=>n===1?'יום אחד':n===2?'יומיים':n+' ימים';
 const nightsTxt=n=>n===1?'לילה אחד':n===2?'שני לילות':n+' לילות';
 const itemsTxt=n=>!n?'בלי הוצאות':n===1?'הוצאה אחת':n+' הוצאות';
 const hm=ts=>{if(!ts)return '';const d=new Date(ts);return p2(d.getHours())+':'+p2(d.getMinutes())};
 
 /* ---------- כסף. כל סכום נשמר כמספר שלם של מאיות, בכל מטבע ---------- */
+// הסימן מבודד, אחרת NT$ מתהפך ל-$NT בתוך משפט בעברית
+const cs=u=>'\u2066'+CUR[u].s+'\u2069',curN=u=>cs(u)+' '+CUR[u].n;
+// עד חמישה מטבעות נכנסים בשורה אחת, וכל אחד נשאר במקום שלו
+const cols=n=>`style="--n:${n<6?n:n===6?3:4}"`;
 const grp=n=>n.toLocaleString('en-US');
 const sym=(u,body,neg)=>(neg?'-':'')+CUR[u].s+(CUR[u].s==='Rs'?'\u00a0':'')+body;
 // סכום מדויק במטבע שלו
@@ -929,8 +952,7 @@ function recentCombos(){
 
 function renderDate(){
   $$('#dateSeg [data-d]').forEach(b=>b.classList.toggle('on',b.dataset.d===dateSel));
-  $('#pickLbl').textContent=dateSel==='pick'&&customDate?dm(customDate):'📅';
-  $('#dateIn').max=today();renderHint();
+  $('#pickBtn').textContent=dateSel==='pick'&&customDate?dm(customDate):'📅';renderHint();
 }
 // שורה אחת למה שלא רגיל: יום אחר, אחרי חצות, חלוקה פעילה
 function renderHint(){
@@ -950,12 +972,39 @@ function renderChips(){
 }
 function renderPay(){$$('#paySeg button').forEach(b=>b.classList.toggle('on',b.dataset.p===T.pay));$('#amt').dataset.p=T.pay;renderAmt()}
 $('#paySeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;T.pay=b.dataset.p;save();renderPay()});
-$('#dateSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;dateSel=b.dataset.d;renderDate()});
-$('#dateIn').addEventListener('change',e=>{
-  const v=e.target.value;if(!DRE.test(v)||v>today())return;
-  if(v===today())dateSel='today';else if(v===addDays(today(),-1))dateSel='yday';else{dateSel='pick';customDate=v}
-  renderDate();
-});
+$('#dateSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d==='pick'){openDate();return}dateSel=b.dataset.d;renderDate()});
+/* ---------- לוח שנה ---------- */
+function calendar(box,v,max,pick){
+  let [y,m]=parts(v);
+  const draw=()=>{
+    const first=ymd(new Date(y,m-1,1)),n=new Date(y,m,0).getDate(),t=today();
+    box.innerHTML=`<div class="calh"><button data-m="-1" aria-label="החודש הקודם">${ic('go')}</button><b>${MON[m-1]} ${y}</b><button data-m="1" aria-label="החודש הבא" ${max&&addDays(first,n)>max?'disabled':''}>${ic('go')}</button></div>
+      <div class="cal">${'אבגדהוש'.split('').map(x=>`<i>${x}'</i>`).join('')}${'<i></i>'.repeat(dow(first))}${Array.from({length:n},(_,i)=>{const d=addDays(first,i);return `<button data-cal="${d}" class="${d===v?'on':d===t?'now':''}" ${max&&d>max?'disabled':''}>${i+1}</button>`}).join('')}</div>`;
+  };
+  box.onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;e.stopPropagation();
+    if(b.dataset.cal){pick(b.dataset.cal);return}
+    m+=+b.dataset.m;if(m<1){m=12;y--}if(m>12){m=1;y++}draw();
+  };
+  draw();
+}
+// שדה תאריך בתוך טופס: נגיעה פותחת את הלוח מתחתיו
+const dateBtn=(id,v)=>`<button type="button" class="inp" id="${id}" data-date="${v}" aria-expanded="false">${dmy(v)}</button>`;
+function bindDates(ids,box,max){
+  box=$(box);const shut=()=>{box.hidden=true;box.innerHTML='';ids.forEach(i=>$(i).setAttribute('aria-expanded','false'))};
+  ids.forEach(id=>{$(id).onclick=e=>{
+    e.preventDefault();const b=$(id),was=b.getAttribute('aria-expanded')==='true';shut();if(was)return;
+    b.setAttribute('aria-expanded','true');box.hidden=false;
+    calendar(box,b.dataset.date,max,d=>{b.dataset.date=d;b.textContent=dmy(d);shut()});box.scrollIntoView({block:'nearest'});
+  }});
+}
+function openDate(){
+  sheet('<h3>באיזה יום הייתה ההוצאה?</h3><div id="dBox"></div>');
+  calendar($('#dBox'),selDate(),today(),v=>{
+    if(v===today())dateSel='today';else if(v===addDays(today(),-1))dateSel='yday';else{dateSel='pick';customDate=v}
+    closeSheet();renderDate();
+  });
+}
 $('#noteBtn').addEventListener('click',()=>{
   const last=[...new Set(T.items.slice().reverse().map(i=>i.n).filter(Boolean))].slice(0,6);
   sheet(`<h3>📝 הערה להוצאה הבאה</h3><input id="nIn" class="inp" maxlength="80" value="${esc(note)}" placeholder="למשל: פאד תאי בשוק" enterkeyhint="done">
@@ -1058,7 +1107,7 @@ function setCountry(k,city){
   }
   if(city!==undefined){T.city=str(city,40);if(T.city)T.cities=[T.city,...T.cities.filter(x=>x!==T.city)].slice(0,10)}
   save();closeSheet();renderAll();
-  toast(`${COUNTRY[k].f} ${COUNTRY[k].n}${T.city?', '+T.city:''}. מקלידים ב${CUR[T.u].n}`);
+  toast(`${COUNTRY[k].f} ${COUNTRY[k].n}${T.city?', '+T.city:''}, והמטבע עכשיו ${CUR[T.u].n}`);
 }
 const coChip=(k,on)=>`<button class="chip ${on?'on':''}" data-co="${k}"><span>${COUNTRY[k].f} ${COUNTRY[k].n}</span></button>`;
 const restCo=()=>Object.keys(COUNTRY).filter(k=>k!=='IL'&&!coOf(k));
@@ -1091,10 +1140,10 @@ function openPlace(){
 $('#placeBtn').addEventListener('click',openPlace);
 const tripCurs=()=>[...new Set([COUNTRY[T.co].c,T.base,'USD',...T.cos.map(c=>COUNTRY[c.k].c),...wallets()])];
 $('#curBtn').addEventListener('click',()=>{
-  const btn=u=>`<button class="chip ${u===T.u?'on':''}" data-u="${u}"><span>${CUR[u].s} ${CUR[u].n}</span></button>`,main=tripCurs();
-  sheet(`<h3>באיזה מטבע הסכום?</h3><div class="chips" id="cuList">${main.map(btn).join('')}${Object.keys(CUR).filter(u=>!main.includes(u)).map(btn).join('')}</div>
+  const btn=u=>`<button class="chip ${u===T.u?'on':''}" data-u="${u}"><span>${curN(u)}</span></button>`,main=[...new Set([...tripCurs(),T.u])];
+  sheet(`<h3>באיזה מטבע הסכום?</h3><div id="cuList"><div class="chips g3" ${cols(main.length+1)}>${main.map(btn).join('')}<button class="chip" data-more="1"><span>אחר</span></button></div><div class="chips g2" id="cuMore" hidden>${Object.keys(CUR).filter(u=>!main.includes(u)).map(btn).join('')}</div></div>
     <p class="note">הבחירה נשארת עד שמחליפים שוב, או עוברים מדינה.</p>`);
-  $('#cuList').onclick=e=>{const b=e.target.closest('button');if(!b)return;T.u=b.dataset.u;if(CUR[T.u].d===0)amt=amt.split('.')[0];save();closeSheet();renderAll()};
+  $('#cuList').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.more){$('#cuMore').hidden=!$('#cuMore').hidden;return}T.u=b.dataset.u;if(CUR[T.u].d===0)amt=amt.split('.')[0];save();closeSheet();renderAll()};
 });
 
 /* ---------- לומר או לכתוב ---------- */
@@ -1216,7 +1265,9 @@ async function shareFile(file){
 
 /* ---------- סיכום ---------- */
 let per='all',fco='',selDay=null;const folds=new Set();
-$('#sumBody').addEventListener('toggle',e=>{const f=e.target.dataset.f;if(f)e.target.open?folds.add(f):folds.delete(f)},true);
+['#sumBody','#trip'].forEach(s=>$(s).addEventListener('toggle',e=>{const f=e.target.dataset.f;if(f)e.target.open?folds.add(f):folds.delete(f)},true));
+// שורה שנפתחת נגללת עד שרואים את כולה
+document.addEventListener('click',e=>{const s=e.target.closest('summary');if(s)requestAnimationFrame(()=>{if(s.parentElement.open)s.parentElement.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})})});
 $('#perSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;per=b.dataset.per;selDay=null;renderSum()});
 $('#coChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fco=b.dataset.co;selDay=null;renderSum()});
 const row=(e,n,v,s,extra='',attr='',tag='div')=>`<${tag} class="rowb ${attr.includes('data-off')?'off':''}" ${attr}><span class="e">${e}</span><span class="n">${n}</span><span class="v num">${v}</span>${extra}${s?`<span class="s">${s}</span>`:''}</${tag}>`;
@@ -1284,10 +1335,12 @@ function chart(items,a,z){
   const max=Math.max(...v,g*1.05,1);if(selDay===null||!days.includes(selDay))selDay=days[days.at(-1)===today()?n-1:Math.max(0,v.findLastIndex(x=>x>0))];
   const nco=new Set(T.items.filter(i=>i.co&&i.d>=a&&i.d<=z).map(i=>i.co)).size;
   let last='';const fl=days.map(d=>{const i=T.items.find(x=>x.co&&x.d===d&&x.k!=='big');const k=i?i.co:last;const s=k&&k!==last?COUNTRY[k].f:'';last=k;return `<span>${s}</span>`}).join('');
+  const nt=days.map(d=>sumBy(items.filter(i=>i.dy>1),i=>within(i,d,d)));
   const si=days.indexOf(selDay);
-  return `<div class="sub" id="chTxt" style="margin-top:14px">${chTxt(selDay,v[si])}</div><div class="chart" id="ch" tabindex="0" role="slider" aria-label="הוצאה לכל יום" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${si+1}" aria-valuetext="${dayName(selDay)}, ${fr(v[si])}">${days.map((d,i)=>`<span class="d ${d===selDay?'on':''}" data-day="${d}" data-v="${Math.round(v[i])}"><i style="height:${(v[i]/max*100).toFixed(1)}%"></i></span>`).join('')}${g?`<span class="goal" style="bottom:${(g/max*100).toFixed(1)}%"></span>`:''}</div>${fco||nco<2?'':`<div class="flags" aria-hidden="true">${fl}</div>`}${g?'<div class="sub">הקו המקווקו הוא התקציב ליום</div>':''}`;
+  return `<div class="sub" id="chTxt" style="margin-top:14px">${chTxt(selDay,v[si],nt[si])}</div><div class="chart" id="ch" tabindex="0" role="slider" aria-label="הוצאה לכל יום" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${si+1}" aria-valuetext="${dayName(selDay)}, ${fr(v[si])}">${days.map((d,i)=>`<span class="d ${d===selDay?'on':''}" data-day="${d}" data-v="${Math.round(v[i])}" data-nt="${Math.round(nt[i])}"><i style="height:${(v[i]/max*100).toFixed(1)}%"></i></span>`).join('')}${g?`<span class="goal" style="bottom:${(g/max*100).toFixed(1)}%"></span>`:''}</div>${fco||nco<2?'':`<div class="flags" aria-hidden="true">${fl}</div>`}${g?'<div class="sub">הקו המקווקו הוא התקציב ליום</div>':''}`;
 }
-const chTxt=(d,v)=>`${dayName(d)}, <b class="num" style="color:var(--ink)">${fr(v)}</b>`;
+// לינה שנפרסה נספרת בכל לילה, וברשימה היא מופיעה פעם אחת במלואה
+const chTxt=(d,v,nt)=>`${dayName(d)}, <b class="num" style="color:var(--ink)">${fr(v)}</b>${nt?`, מהם ${num(fr(nt))} ללינה`:''}`;
 $('#sumBody').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.id==='waBtn'){sendSummary();return}
@@ -1301,7 +1354,7 @@ $('#sumBody').addEventListener('click',e=>{
 function pickDay(el){
   if(!el||el.classList.contains('on'))return;
   $$('#ch .d').forEach(x=>x.classList.toggle('on',x===el));selDay=el.dataset.day;
-  $('#chTxt').innerHTML=chTxt(selDay,+el.dataset.v);$('#ch').setAttribute('aria-valuenow',$$('#ch .d').indexOf(el)+1);$('#ch').setAttribute('aria-valuetext',$('#chTxt').textContent);
+  $('#chTxt').innerHTML=chTxt(selDay,+el.dataset.v,+el.dataset.nt);$('#ch').setAttribute('aria-valuenow',$$('#ch .d').indexOf(el)+1);$('#ch').setAttribute('aria-valuetext',$('#chTxt').textContent);
 }
 const scrub=e=>{const c=e.target.closest('#ch');if(!c||(e.type==='pointermove'&&e.pointerType==='mouse'&&!e.buttons))return;const r=c.getBoundingClientRect(),d=$$('#ch .d');pickDay(d[Math.max(0,Math.min(d.length-1,Math.floor((r.right-e.clientX)/r.width*d.length)))])};
 $('#sumBody').addEventListener('pointerdown',scrub);$('#sumBody').addEventListener('pointermove',scrub);
@@ -1318,7 +1371,7 @@ function sendSummary(){
 /* ---------- רשימה ---------- */
 let q='';
 $('#q').addEventListener('input',e=>{q=e.target.value.trim();renderList()});
-const ADDT={atm:['🏧','משיכת מזומן'],start:['💵','מזומן שהיה בארנק'],fix:['🧮','תיקון לפי ספירה'],xin:['💱','המרת כסף, התקבל'],xout:['💱','המרת כסף, נמסר']};
+const ADDT={atm:['🏧','משיכת מזומן'],start:['💵','מזומן שהיה בכיס'],fix:['🧮','תיקון לפי ספירה'],xin:['💱','המרת כסף, התקבל'],xout:['💱','המרת כסף, נמסר']};
 function renderList(){
   if(!T)return;
   $('#searchBox').hidden=T.items.length<8;
@@ -1364,15 +1417,15 @@ function openDay(d){
   const all=()=>[...T.items,...T.adds,...T.settles].filter(x=>x.d===d),prev=addDays(d,-1);
   sheet(`<h3>${dayName(d)}</h3><p class="note" style="margin-bottom:12px">נרשם ליום הלא נכון? כל השורות של היום הזה עוברות ביחד.</p>
     <div class="row"><button class="btn wide" id="dPrev">העברה ל${dayName(prev)}</button></div>
-    <div class="row"><input type="date" id="dTo" class="inp" max="${today()}" value="${prev}" aria-label="תאריך אחר"><button class="btn ghost" id="dGo" style="flex:0 0 auto">לתאריך הזה</button></div>`);
+    <div class="sec">או ליום אחר</div><div id="dTo"></div>`);
   const move=to=>{
     if(!DRE.test(to)||to===d)return;const m=all();m.forEach(x=>{x.d=to});save();closeSheet();renderAll();
     toast(`היום עבר ל${dayName(to)}`,()=>{m.forEach(x=>{x.d=d});save();renderAll();toast('היום חזר למקומו')});
   };
-  $('#dPrev').onclick=()=>move(prev);$('#dGo').onclick=()=>move($('#dTo').value);
+  $('#dPrev').onclick=()=>move(prev);calendar($('#dTo'),d,today(),move);
 }
 const pickOne=(box,attr,set)=>{$(box).onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset[attr]===undefined)return;set(b.dataset[attr]);$(box).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}};
-const curSel=(id,u,list)=>`<select id="${id}" class="inp" aria-label="מטבע">${[...new Set([u,...(list||tripCurs()),...Object.keys(CUR)])].map(x=>`<option value="${x}" ${x===u?'selected':''}>${CUR[x].s} ${CUR[x].n}</option>`).join('')}</select>`;
+const curSel=(id,u,list)=>`<select id="${id}" class="inp" aria-label="מטבע">${[...new Set([u,...(list||tripCurs()),...Object.keys(CUR)])].map(x=>`<option value="${x}" ${x===u?'selected':''}>${curN(x)}</option>`).join('')}</select>`;
 function openEdit(id,draft){
   const it=T.items.find(x=>x.id===id);if(!it)return;
   const v=draft||{c:val(it.c),u:it.u,k:it.k,p:it.p,sp:it.sp||'',w:it.w||[],d:it.d,tm:it.tm||when(it),n:it.n,ct:it.ct||'',co:it.co||T.co,dy:dysOf(it),on:inDaily(it)};
@@ -1381,14 +1434,14 @@ function openEdit(id,draft){
     <div class="chips" id="eCat">${CATS.map(c=>`<button class="chip ${c.k===v.k?'on':''}" data-k="${c.k}"><span>${c.e} ${c.s||c.n}</span></button>`).join('')}</div>
     <div class="seg" id="ePay" style="margin-bottom:12px"><button data-p="cash" class="${v.p==='cash'?'on':''}">💵 מזומן</button><button data-p="card" class="${v.p==='card'?'on':''}">💳 אשראי</button></div>
     <label class="field"><span>הערה</span><input id="eNote" class="inp" maxlength="80" value="${esc(v.n)}"></label>
-    <div class="two"><label class="field"><span>תאריך</span><input type="date" id="eDate" class="inp" max="${maxD(today(),v.d)}" value="${v.d}"></label><label class="field"><span>שעה</span><input type="time" id="eTime" class="inp" value="${v.tm}"></label></div>
+    <div class="two"><label class="field"><span>תאריך</span>${dateBtn('eDate',v.d)}</label><label class="field"><span>שעה</span><input type="time" id="eTime" class="inp" value="${v.tm}"></label></div><div class="calBox" id="eCal" hidden></div>
     <div class="two"><label class="field"><span>מדינה</span><select id="eCo" class="inp">${[...new Set([v.co,...T.cos.map(c=>c.k)])].map(k=>`<option value="${k}" ${k===v.co?'selected':''}>${COUNTRY[k].f} ${COUNTRY[k].n}</option>`).join('')}</select></label><label class="field"><span>עיר</span><input id="eCity" class="inp" maxlength="40" value="${esc(v.ct)}"></label></div>
     <div class="two" style="margin-bottom:12px"><button class="chip ${v.sp?'on':''}" id="eSp" style="min-height:50px"><span>👥 ${v.sp?esc(names(v.w)):'חלוקה'}</span></button><button class="chip ${v.dy>1?'on':''}" id="eDy" style="min-height:50px"><span>🌙 ${v.dy>1?nightsTxt(v.dy):'פריסה ללילות'}</span></button></div>
     <button class="sw" id="eOn" aria-pressed="${v.on}"><span>לספור בתקציב היומי</span><span class="tick ${v.on?'on':''}">${ic('ok')}</span></button>
     <div id="ePhoto" style="text-align:center;margin-bottom:12px"></div>
     <div class="row stick"><button class="btn" id="eSave">שמירת השינויים</button><button class="btn danger" id="eDel">מחיקת ההוצאה</button></div>`);
-  renderEditPhoto(it);
-  const grab=()=>({...v,c:$('#eAmt').value,u:$('#eCur').value,n:$('#eNote').value,d:$('#eDate').value||v.d,tm:$('#eTime').value,co:$('#eCo').value,ct:$('#eCity').value});
+  renderEditPhoto(it);bindDates(['#eDate'],'#eCal',maxD(today(),v.d));
+  const grab=()=>({...v,c:$('#eAmt').value,u:$('#eCur').value,n:$('#eNote').value,d:$('#eDate').dataset.date,tm:$('#eTime').value,co:$('#eCo').value,ct:$('#eCity').value});
   pickOne('#eCat','k',k=>{v.k=k});pickOne('#ePay','p',p=>{v.p=p});
   $('#eOn').onclick=e=>{v.on=!v.on;const b=e.currentTarget;b.setAttribute('aria-pressed',v.on);b.querySelector('.tick').classList.toggle('on',v.on)};
   $('#eSp').onclick=()=>{const g=grab();splitEditor(v.sp,v.w,(s,w)=>openEdit(id,{...g,sp:s,w}),true)};
@@ -1415,22 +1468,21 @@ function rateTxt(u,p){
 }
 function openCash(u,tab){
   tab=tab||(wallets().includes(u)?'atm':'cnt');
-  const has=wallets().includes(u),S1=CUR[u].s,B=CUR[T.base].s,others=[...new Set([...wallets(),'USD','ILS','EUR'])].filter(x=>x!==u);
-  const cus=[...new Set([u,COUNTRY[T.co].c,...wallets(),...T.cos.map(c=>COUNTRY[c.k].c),'USD'])];
-  const per1=has&&onTrip()&&cashLeft(u)>0&&u===COUNTRY[T.co].c?`<p class="note" style="margin-bottom:12px">שווה ${num(fr(toB(cashLeft(u),u,'cash')))} לפי ${num(rateTxt(u,'cash'))}</p>`:'';
+  const has=wallets().includes(u),S1=cs(u),B=cs(T.base),others=[...new Set([...wallets(),'USD','ILS','EUR'])].filter(x=>x!==u);
+  const cus=[...new Set([COUNTRY[T.co].c,...wallets(),...T.cos.map(c=>COUNTRY[c.k].c),'USD',u])]; // הסדר קבוע, גם כשמחליפים
   const forms={
     atm:`<label class="field"><span>כמה קיבלת מהכספומט (${S1})</span><input id="wA" class="inp num" inputmode="decimal"></label>
       <div class="two"><label class="field"><span>עמלה (${S1})</span><input id="wF" class="inp num" inputmode="decimal" placeholder="אם הייתה"></label>${u===T.base?'':`<label class="field"><span>ירד בחשבון (${B})</span><input id="wB" class="inp num" inputmode="decimal" placeholder="אם ידוע"></label>`}</div>
-      ${u===T.base?'':'<p class="note">הסכום שירד בחשבון קובע את השער האמיתי של המזומן. אפשר להשלים אותו אחר כך, בנגיעה במשיכה ברשימה. בכספומט בוחרים חיוב במטבע המקומי, כי ההמרה שלהם יקרה יותר.</p>'}
-      <div class="row"><button class="btn" id="wGo">הוספה לארנק</button></div>`,
+      ${u===T.base?'':'<p class="note">הסכום שירד קובע את השער, ואפשר להשלים אותו אחר כך מהרשימה. בכספומט בוחרים חיוב במטבע המקומי, כי ההמרה שלו יקרה יותר.</p>'}
+      <div class="row"><button class="btn" id="wGo">הוספת המזומן</button></div>`,
     ex:`<div class="two"><label class="field"><span>כמה מסרת</span><input id="xG" class="inp num" inputmode="decimal"></label><label class="field"><span>באיזה מטבע</span>${curSel('xU',others[0],others)}</label></div>
       <label class="field"><span>כמה קיבלת (${S1})</span><input id="xA" class="inp num" inputmode="decimal"></label><div class="row"><button class="btn" id="xGo">רישום ההמרה</button></div>`,
-    cnt:`<label class="field"><span>כמה יש לך עכשיו בארנק (${S1})</span><input id="fA" class="inp num" inputmode="decimal"></label>
-      <p class="note">${has?'אם יש פער, הוא נרשם כתיקון ולא נכנס להוצאות.':'מכאן האפליקציה מורידה כל הוצאה במזומן, ורואים כמה נשאר.'}</p><div class="row"><button class="btn" id="fGo">${has?'תיקון לפי הספירה':'להתחיל לספור'}</button></div>`};
-  sheet(`<h3>💵 מזומן ב${CUR[u].n}</h3><div class="chips" id="wU">${cus.map(x=>`<button class="chip ${x===u?'on':''}" data-u="${x}"><span>${CUR[x].s} ${CUR[x].n}</span></button>`).join('')}</div>
-    ${has?`<p class="big num" style="text-align:center">${fmt(cashLeft(u),u)}</p>`:''}${per1}
+    cnt:`<label class="field"><span>כמה יש לך עכשיו בכיס (${S1})</span><input id="fA" class="inp num" inputmode="decimal"></label>
+      <p class="note">${has?'אם יש פער, הוא נרשם כתיקון ולא נכנס להוצאות.':'מכאן האפליקציה מורידה כל הוצאה במזומן, ורואים כמה נשאר.'}</p><div class="row"><button class="btn" id="fGo">${has?'תיקון לפי הספירה':'התחלת הספירה'}</button></div>`};
+  sheet(`<h3>💵 בכיס</h3><div class="chips g3" id="wU" ${cols(cus.length)}>${cus.map(x=>`<button class="chip ${x===u?'on':''}" data-u="${x}"><span>${curN(x)}</span></button>`).join('')}</div>
+    <p class="big num" style="text-align:center">${fmt(has?cashLeft(u):0,u)}</p><p class="note">${has?u===T.base?'&nbsp;':`שווה ${num(fr(toB(Math.max(0,cashLeft(u)),u,'cash')))}`:'עוד לא נספר'}</p>
     <div class="seg" id="wT" style="margin:12px 0"><button data-t="atm" class="${tab==='atm'?'on':''}">משיכה</button><button data-t="ex" class="${tab==='ex'?'on':''}">המרת כסף</button><button data-t="cnt" class="${tab==='cnt'?'on':''}">ספירה</button></div>${forms[tab]}`);
-  $('#wU').onclick=e=>{const b=e.target.closest('button');if(b)openCash(b.dataset.u)};
+  $('#wU').onclick=e=>{const b=e.target.closest('button');if(b)openCash(b.dataset.u,tab)};
   $('#wT').onclick=e=>{const b=e.target.closest('button');if(b)openCash(u,b.dataset.t)};
   // סכום שנותן שער רחוק מאוד מהרגיל הוא כמעט תמיד מטבע שגוי או אפס חסר: שואלים פעם אחת
   let sure='';
@@ -1439,11 +1491,11 @@ function openCash(u,tab){
   const bad=t=>toast(t),done=t=>{save();closeSheet();renderAll();toast(t)};
   if($('#wGo'))$('#wGo').onclick=()=>{
     const c=parseMoney($('#wA').value),ft=$('#wF').value.trim(),f=ft?parseMoney(ft):0,bt=$('#wB')?$('#wB').value.trim():'',b=bt?parseMoney(bt):0;
-    if(!c)return bad(`כמה קיבלת? מספר ב${CUR[u].n}`);if(f===null||b===null||(bt&&!b))return bad('אחד הסכומים לא נקרא, כותבים למשל 350.50');
+    if(!c)return bad('חסר כמה קיבלת');if(f===null||b===null||(bt&&!b))return bad('אחד הסכומים לא נקרא, כותבים למשל 350.50');
     if(b&&odd(c+f,b))return;
     const a={id:uid(),c,u,d:today(),ts:Date.now(),t:'atm'};if(b)a.b=Math.max(1,Math.round(b*c/(c+f)));T.adds.push(a);
     if(f>0)T.items.push({id:uid(),c:f,u,b:b?Math.max(1,b-a.b):toB(f,u,'card'),k:'care',p:'card',d:today(),ts:Date.now(),n:'עמלת כספומט',co:T.co,...(T.city?{ct:T.city}:{})});
-    done(b?`נוספו ${fmt(c,u)}, לפי ${rateTxt(u,'cash')}`:`נוספו ${fmt(c,u)} לארנק`);
+    done(b?`נוספו ${fmt(c,u)}, לפי ${rateTxt(u,'cash')}`:`נוספו ${fmt(c,u)}`);
   };
   if($('#xGo'))$('#xGo').onclick=()=>{
     const g=parseMoney($('#xG').value),gu=$('#xU').value,c=parseMoney($('#xA').value);
@@ -1455,10 +1507,10 @@ function openCash(u,tab){
     done(`נוספו ${fmt(c,u)}, לפי ${rateTxt(u,'cash')}`);
   };
   if($('#fGo'))$('#fGo').onclick=()=>{
-    const v=parseMoney($('#fA').value);if(v===null)return bad(`כמה יש בארנק? מספר ב${CUR[u].n}`);
-    const gap=v-cashLeft(u);if(!gap){closeSheet();toast(has?'הספירה תואמת, אין מה לתקן':'הארנק ריק, אין מה לספור');return}
+    const v=parseMoney($('#fA').value);if(v===null)return bad('חסר כמה יש לך בכיס');
+    const gap=v-cashLeft(u);if(!gap){closeSheet();toast(has?'הספירה תואמת, אין מה לתקן':'אין מזומן, אז אין מה לספור');return}
     T.adds.push({id:uid(),c:gap,u,d:today(),ts:Date.now(),t:has||gap<0?'fix':'start'});
-    done(!has?`בארנק ${fmt(v,u)}, ומכאן סופרים`:gap<0?`תוקן, חסרו ${fmt(-gap,u)} שלא נרשמו`:`תוקן, נמצאו עוד ${fmt(gap,u)}`);
+    done(!has?`בכיס ${fmt(v,u)}, ומכאן סופרים`:gap<0?`תוקן, חסרו ${fmt(-gap,u)} שלא נרשמו`:`תוקן, נמצאו עוד ${fmt(gap,u)}`);
   };
 }
 
@@ -1469,7 +1521,7 @@ function openBuddy(n){
     <div class="two" style="margin-bottom:10px"><input id="sAmt" class="inp num" inputmode="decimal" aria-label="סכום" value="${val(Math.abs(b))}">${curSel('sCur',u,[u,cu])}</div>
     <div class="seg" id="sPay"><button data-p="cash" class="on">💵 במזומן</button><button data-p="card">💳 בהעברה</button></div>
     <div class="row"><button class="btn ${b<0?'ghost':''}" id="sIn">קיבלתי מ${esc(n)}</button><button class="btn ${b<0?'':'ghost'}" id="sOut">נתתי ל${esc(n)}</button></div>
-    <p class="note" style="margin-top:10px">החזר במזומן משנה את הארנק, והעברה לא</p>
+    <p class="note" style="margin-top:10px">החזר במזומן משנה את הסכום בכיס, והעברה לא</p>
     <div class="sec">שליחת הפירוט בוואטסאפ</div><div class="row" style="margin-top:0"><button class="btn ghost" id="sHe">בעברית</button><button class="btn ghost" id="sEn">באנגלית</button></div>`);
   let p='cash',pu=u;pickOne('#sPay','p',x=>{p=x});
   $('#sCur').onchange=e=>{const c=parseMoney($('#sAmt').value),v=e.target.value;if(c){const x=fromB(toB(c,pu,'cash'),v);$('#sAmt').value=val(CUR[v].d?x:Math.round(x/100)*100)}pu=v};
@@ -1510,7 +1562,7 @@ function renderTrip(){
     ${bs.length?`<div class="card flush"><h3 style="padding:14px 16px 6px">👥 חלוקה</h3>${bs.map(n=>link('👤',esc(balTxt(n,bal[n]||0)),bal[n]?num(fmt(Math.abs(bal[n]),T.base)):'','',`data-b="${esc(n)}"`)).join('')}</div>`:''}
     <div class="card flush"><h3 style="padding:14px 16px 6px">גיבוי</h3><p class="note" style="padding:0 16px 4px">${bkTxt()}</p><div class="row" style="padding:0 16px 14px"><button class="btn" data-a="backup">גיבוי עכשיו</button><button class="btn ghost" data-a="restore">שחזור מגיבוי</button></div></div>
     <div class="card flush"><button class="rowb" data-a="light" aria-pressed="${!!S.light}"><span class="e">☀️</span><span class="n">מסך בהיר, לשמש חזקה</span><span class="tick ${S.light?'on':''}">${ic('ok')}</span></button>${link('📄','ייצוא לאקסל','','','data-a="csv"')}${link('💳','ייבוא עסקאות אשראי','','','data-a="imp"')}
-      <details><summary><span class="e">🔔</span>תזכורת כל ערב, בלי אינטרנט${ic('down')}</summary><ol><li>באייפון פותחים את "קיצורים", עוברים ל"אוטומציה" ונוגעים בפלוס.</li><li>בוחרים "שעה ביום", 21:00, כל יום, "הפעל מיד".</li><li>מוסיפים את הפעולה "הצג התראה" עם הטקסט "לעדכן הוצאות".</li></ol></details></div>`;
+      <details data-f="rem" ${folds.has('rem')?'open':''}><summary><span class="e">🔔</span>תזכורת כל ערב, בלי אינטרנט${ic('down')}</summary><ol><li>באייפון פותחים את "קיצורים", עוברים ל"אוטומציה" ונוגעים בפלוס.</li><li>בוחרים "שעה ביום", 21:00, כל יום, "הפעל מיד".</li><li>מוסיפים את הפעולה "הצג התראה" עם הטקסט "לעדכן הוצאות".</li></ol></details></div>`;
 }
 const fxTxt=()=>`השערים מ-${dm(S.fx.d)}, ומתעדכנים לבד כשיש רשת.`;
 function bkTxt(){
@@ -1520,17 +1572,17 @@ function bkTxt(){
 $('#trip').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.cash)openCash(d.cash);else if(d.co)openCountry(d.co);else if(d.b)openBuddy(d.b);
-  else if(d.a)({edit:()=>openTripForm(T),trips:openTrips,addco:openAddCo,backup:backupFile,restore:()=>openRestore(),csv:exportCsv,light:()=>{S.light=S.light?0:1;save();renderTheme();renderTrip()},imp:openImport})[d.a]();
+  else if(d.a)({edit:()=>openTripForm(T),trips:openTrips,addco:openAddCo,backup:backupFile,restore:()=>openRestore(),csv:exportCsv,light:()=>{S.light=S.light?0:1;save();renderTheme();b.setAttribute('aria-pressed',!!S.light);b.querySelector('.tick').classList.toggle('on',!!S.light)},imp:openImport})[d.a]();
 });
 function openAddCo(){
   sheet(`<h3>איזו מדינה להוסיף?</h3><div class="chips" id="acL">${restCo().map(k=>coChip(k)).join('')}</div>`);
   $('#acL').onclick=e=>{const b=e.target.closest('button');if(!b)return;T.cos.push({k:b.dataset.co,g:null});save();renderAll();openCountry(b.dataset.co)};
 }
 function openCountry(k){
-  const c=coOf(k),C=COUNTRY[k],u=C.c,Q=CUR[u].q,used=T.items.some(i=>i.co===k),B=CUR[T.base].s,w=u!==T.base&&walletRate(u);
+  const c=coOf(k),C=COUNTRY[k],u=C.c,Q=CUR[u].q,used=T.items.some(i=>i.co===k),B=cs(T.base),w=u!==T.base&&walletRate(u);
   sheet(`<h3>${C.f} ${C.n}</h3>
     <label class="field"><span>תקציב ליום ב${C.n} (${B})</span><input id="cG" class="inp num" inputmode="decimal" value="${val(c.g)}" placeholder="${T.daily?'כמו בכל הטיול, '+val(T.daily):'למשל 200'}"></label>
-    ${u===T.base?'':`<label class="field"><span>שער קבוע: כמה ${B} הם ${CUR[u].s} ${grp(Q)}</span><input id="cR" class="inp num" inputmode="decimal" value="${T.my[u]?(+(T.my[u]*Q).toFixed(4)):''}" placeholder="${(market(u,T.base)*Q).toFixed(2)}"></label>
+    ${u===T.base?'':`<label class="field"><span>שער קבוע: כמה ${B} הם ${num(CUR[u].s+' '+grp(Q))}</span><input id="cR" class="inp num" inputmode="decimal" value="${T.my[u]?(+(T.my[u]*Q).toFixed(4)):''}" placeholder="${(market(u,T.base)*Q).toFixed(2)}"></label>
     <p class="note">כשהשדה ריק, מזומן מחושב ${w?`לפי הכספומט (${num(rateTxt(u,'cash'))})`:'לפי השער היומי'} ואשראי לפי השער היומי${T.fee?' ועוד '+T.fee+'%':''}. שינוי חל על ההוצאות הבאות.</p>`}
     <div class="row"><button class="btn" id="cGo">שמירת ההגדרות</button>${k!==T.co?`<button class="btn ghost" id="cHere">אני כאן עכשיו</button>`:''}</div>
     ${!used&&T.cos.length>1&&k!==T.co?'<div class="row"><button class="btn danger" id="cDel">הסרה מהטיול</button></div>':''}`);
@@ -1559,20 +1611,21 @@ function openTripForm(t,first){
   let cos=st.cos.map(c=>c.k);const lock=!isNew&&(st.items.length||st.adds.length);
   sheet(`<h3>${isNew?'טיול חדש':'תאריכים ותקציב'}</h3>
     <label class="field"><span>שם הטיול</span><input id="tN" class="inp" maxlength="30" value="${esc(st.name)}" placeholder="למשל: המזרח"></label>
-    <div class="two"><label class="field"><span>מתחיל</span><input type="date" id="tS" class="inp" value="${st.start}"></label><label class="field"><span>נגמר</span><input type="date" id="tE" class="inp" value="${st.end}"></label></div>
+    <div class="two"><label class="field"><span>מתחיל</span>${dateBtn('tS',st.start)}</label><label class="field"><span>נגמר</span>${dateBtn('tE',st.end)}</label></div><div class="calBox" id="tCal" hidden></div>
     ${isNew?`<div class="sec" style="margin-top:4px">לאן?</div><div class="chips" id="tC">${MAIN_CO.map(k=>coChip(k)).join('')}<button class="chip" data-more="1"><span>עוד מדינות</span></button></div>`:''}
     <div class="two"><label class="field"><span>תקציב ליום</span><input id="tD" class="inp num" inputmode="decimal" value="${val(st.daily)}" placeholder="לא חובה"></label><label class="field"><span>לכל הטיול</span><input id="tT" class="inp num" inputmode="decimal" value="${val(st.total)}" placeholder="לא חובה"></label></div>
     <p class="note" style="margin-bottom:12px">מספיק אחד מהם. התקציב לכל הטיול הוא בלי טיסות וביטוח, ומחלק את מה שנשאר בין הימים שנשארו.</p>
     <button class="sw" id="tL" aria-pressed="${!!st.stayIn}"><span>לינה נספרת בתקציב היומי</span><span class="tick ${st.stayIn?'on':''}">${ic('ok')}</span></button>
-    <div class="two"><label class="field"><span>הסיכומים ב</span>${lock?`<input class="inp" disabled value="${CUR[st.base].s} ${CUR[st.base].n}">`:curSel('tB',st.base,['ILS','USD','EUR'])}</label><label class="field"><span>עמלת המרה באשראי (%)</span><input id="tF" class="inp num" inputmode="decimal" value="${st.fee||''}" placeholder="למשל 2.5"></label></div>
+    <div class="two"><label class="field"><span>הסיכומים ב</span>${lock?`<input class="inp" disabled value="${curN(st.base)}">`:curSel('tB',st.base,['ILS','USD','EUR'])}</label><label class="field"><span>עמלת המרה באשראי (%)</span><input id="tF" class="inp num" inputmode="decimal" value="${st.fee||''}" placeholder="למשל 2.5"></label></div>
     <div class="row ${isNew?'stick':''}"><button class="btn" id="tGo">${isNew?'פתיחת הטיול':'שמירת השינויים'}</button>${first?'<button class="btn ghost" id="tR">יש לי גיבוי</button>':''}</div>
     ${isNew?'':'<div class="row"><button class="btn danger" id="tX">מחיקת הטיול</button></div>'}`,first);
+  bindDates(['#tS','#tE'],'#tCal');
   let stay=st.stayIn?1:0;
   $('#tL').onclick=e=>{stay^=1;const b=e.currentTarget;b.setAttribute('aria-pressed',!!stay);b.querySelector('.tick').classList.toggle('on',!!stay)};
   if(isNew)$('#tC').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.more){b.outerHTML=Object.keys(COUNTRY).filter(k=>k!=='IL'&&!MAIN_CO.includes(k)).map(k=>coChip(k)).join('');return}const k=b.dataset.co;cos=cos.includes(k)?cos.filter(x=>x!==k):[...cos,k];b.classList.toggle('on')};
   if(first)$('#tR').onclick=()=>openRestore(true);
   $('#tGo').onclick=()=>{
-    const s=$('#tS').value,e=$('#tE').value,name=$('#tN').value.trim(),mv=id=>{const v=$(id).value.trim();return v?parseMoney(v):0},dl=mv('#tD'),tt=mv('#tT'),fv=$('#tF').value.trim().replace(',','.'),fee=fv?+fv:0;
+    const s=$('#tS').dataset.date,e=$('#tE').dataset.date,name=$('#tN').value.trim(),mv=id=>{const v=$(id).value.trim();return v?parseMoney(v):0},dl=mv('#tD'),tt=mv('#tT'),fv=$('#tF').value.trim().replace(',','.'),fee=fv?+fv:0;
     if(!DRE.test(s)||!DRE.test(e)||e<s){toast('תאריך הסיום צריך להיות אחרי ההתחלה');return}
     if(isNew&&!cos.length){toast('בוחרים לפחות מדינה אחת');return}
     if(dl===null||tt===null){toast('התקציב לא נקרא, כותבים למשל 200');return}
@@ -1742,7 +1795,8 @@ function go(v){
   $('main').scrollTop=0;if(v==='sum')renderSum();if(v==='list')renderList();if(v==='trip')renderTrip();
 }
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)});
-function renderAll(){if(!T)return;renderTheme();renderPlace();renderBanner();renderStats();renderPad();renderPay();renderDate();renderChips();renderSum();renderList();renderTrip()}
+// הציור מחדש לא מזיז את המקום שבו הגולל עומד
+function renderAll(){if(!T)return;const m=$('main'),y=m.scrollTop;renderTheme();renderPlace();renderBanner();renderStats();renderPad();renderPay();renderDate();renderChips();renderSum();renderList();renderTrip();m.scrollTop=y}
 
 /* ---------- עדכוני גרסה: נטענים רק כשהמסך פנוי ---------- */
 let reg=null,pendingReload=false;
@@ -1760,7 +1814,9 @@ document.addEventListener('visibilitychange',()=>{
   if(hiddenAt&&Date.now()-hiddenAt>30*60e3&&!$('#sheet').classList.contains('on')){amt='';go('add')}
   renderAll();fx();if(reg)reg.update().catch(()=>{});maybeReload();
 });
-const fx=()=>refreshFx().then(ok=>{if(ok&&T&&!$('#sheet').classList.contains('on')){renderUnder();renderTrip()}});
+const fx=()=>refreshFx().then(ok=>{if(ok&&T&&!$('#sheet').classList.contains('on')){const m=$('main'),y=m.scrollTop;renderUnder();renderTrip();m.scrollTop=y}});
+
+document.addEventListener('gesturestart',e=>e.preventDefault()); // שתי אצבעות לא מגדילות את המסך
 
 /* ---------- עלייה ---------- */
 const standalone=DEMO||navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
