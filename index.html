@@ -1281,7 +1281,7 @@ function saveSay(rows,heard){
 }
 /* לדבר: המיקרופון נפתח, המילים מופיעות תוך כדי, וכשהמשפט נגמר זה נשמר לבד.
    נשמר לבד רק מה שברור: יש סכום, הקטגוריה מוכרת, ומספר האפסים ודאי. אחרת מציגים ומחכים לאישור */
-const sayClear=(rows,h)=>h.sure!==false&&rows.length>0&&rows.every(r=>{const b=toB(r.c,r.u,r.p);return r.sure&&b>=toB(20,'ILS','card')&&(r.k==='big'||r.k==='stay'||b<=toB(150000,'ILS','card'))});
+const sayClear=(rows,h)=>h.sure!==false&&rows.length>0&&rows.every(r=>{const b=toB(r.c,r.u,r.p);return r.sure&&b>=toB(50,'ILS','card')&&(r.k==='big'||r.k==='stay'||b<=toB(150000,'ILS','card'))});
 function openTalk(){
   sheet(`<h3>מה הוצאת?</h3>
     <button class="talk" id="tkGo" aria-label="סיימתי לדבר"><i id="tkLv"></i><b>${ic('mic')}</b></button>

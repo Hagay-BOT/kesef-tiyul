@@ -75,47 +75,47 @@ const VOICE=(()=>{
      בתמלולים שהמודל למד מהם קיצרו כל תו שחוזר יותר משלוש פעמים, ולכן 40000, 400000 ו-4000 נכתבים אצלו אותו דבר: 4000.
      בשמיעה השנייה הוא אומר "ארבעים אלף", "ארבע מאות אלף" או "ארבעת אלפים", ומזה יודעים. */
   const LOST=/(?<![\d.,])\d{0,2}[1-9],?000(?![\d.,]*\d)/,LOSTG=new RegExp(LOST.source,'g');
-  const TENS=[[/ע?שרים$/,2],[/לושים$/,3],[/רבעים$/,4],[/ח?מישים$/,5],[/שישים$/,6],[/שבעים$/,7],[/מונים$/,8],[/תשעים$/,9]];
-  const UNIT=[[/אח(ד|ת)$/,1],[/שני(ים|ם)?$|שתיים$/,2],[/שלוש(ה)?$/,3],[/ארבע(ה)?$/,4],[/חמי?ש(ה)?$/,5],[/שי?ש(ה)?$/,6],[/שבע(ה)?$/,7],[/שמונה$/,8],[/תשע(ה)?$/,9]];
+  const TENS=[[/ע?שרים$/,20],[/לושים$/,30],[/רבעים$/,40],[/ח?מישים$/,50],[/שישים$/,60],[/שבעים$/,70],[/מונים$/,80],[/תשעים$/,90]];
+  const UNIT=[[/אח(ד|ת)$/,1],[/שני(י?ם)?$|שתי(י?ם)?$/,2],[/לוש(ה|ת)?$/,3],[/א?רבע(ה|ת)?$/,4],[/חמי?ש(ה|ת)?$/,5],[/(^|[ובלכמ])שי?ש(ה|ת)?$/,6],[/שבע(ה|ת)?$/,7],[/מונ(ה|ת)$/,8],[/תשע(ה|ת)?$/,9]];
   const CHEAP={VND:1,LAK:1,KHR:1}; // מטבעות שבהם כמעט אין סכום של אלפים בודדים
-  function scales(words){ // כל "אלף" שנשמע, ומה היה לפניו
-    const t=words.split(/\s+/).map(w=>w.replace(/[.,!?:"'״׳]/g,'')).filter(Boolean),out=[];
+  const is=(L,w)=>(L.find(([r])=>r.test(w||''))||[])[1]||0;
+  /* המספר שנגמר במילה i, למשל "ארבע מאות וחמישים". אפס: אין שם מספר */
+  function upto(t,i){
+    let n=0,w=t[i]||'';
+    if(/^[ובלכמ]?עשרת?$|^[ובלכמ]?עשרה$/.test(w)){n=10;const u=is(UNIT,t[i-1]);if(u){n+=u;i--}i--}
+    else{const u=is(UNIT,w);if(u){n=u;i--;if(/^ו/.test(w)&&is(TENS,t[i])){n+=is(TENS,t[i]);i--}}else if(is(TENS,w)){n=is(TENS,w);i--}}
+    const and=!n||/^ו/.test(t[i+1]||''),h=t[i]||'';
+    if(!and)return n;
+    if(/מאתיים$/.test(h))return n+200;
+    if(/מאה$/.test(h))return n+100;
+    if(/מאות$/.test(h)){const u=is(UNIT,t[i-1]);return u?n+u*100:0}
+    return n;
+  }
+  /* כל סכום באלפים או במיליונים שנשמע, במספר */
+  function said(words,cur){
+    const t=words.split(/\s+/).map(w=>w.replace(/[.,!?:"'״׳]/g,'')).filter(Boolean),out=[];let mil=0,at=-9;
     t.forEach((w,i)=>{
-      const p=t[i-1]||'',q=t.slice(Math.max(0,i-4),i);
-      if(/^ו?ב?ל?מ?כ?מיליון$/.test(w)){out.push({s:'m',half:/^וחצי$/.test(t[i+1]||'')});return}
-      if(/אלפיים$/.test(w)){out.push({s:'k',d:2});return}
-      if(/אלפים$/.test(w)){out.push(/עשרת$/.test(p)?{s:'t',d:1}:{s:'k'});return}
-      if(!/^(ו|ב|ל|כ)?אלף$/.test(w))return;
-      if(out.length&&out[out.length-1].s==='m'&&q.some(x=>/מיליון$/.test(x))){return} // "מיליון ומאתיים אלף": חלק מאותו סכום
-      if(q.some(x=>/מאות$|מאתיים$/.test(x))||/מאה$/.test(p)||q.some((x,j)=>/מאה$/.test(x)&&/^ו/.test(q[j+1]||''))){out.push({s:'h'});return}
-      // "עשרים וחמישה אלף", "חמישה עשר אלף": מספר דו-ספרתי שלם
-      const pp=t[i-2]||'',un=w=>(UNIT.find(([r])=>r.test(w))||[])[1],tn=(TENS.find(([r])=>r.test(pp))||[])[1];
-      if(tn&&/^ו/.test(p)&&un(p)){out.push({s:'c',d:tn*10+un(p)});return}
-      if(/^עשרה?$/.test(p)&&un(pp)){out.push({s:'c',d:10+un(pp)});return}
-      const ten=TENS.find(([r])=>r.test(p));if(ten){out.push({s:'t',d:ten[1]});return}
-      out.push({s:'?'});
+      if(/^[ובלמכ]*מיליון$/.test(w)){const n=upto(t,i-1)||1;out.push(n*1e6+(/^וחצי$/.test(t[i+1]||'')?5e5:0));mil=1;at=i;return}
+      if(/אלפיים$/.test(w)){out.push(2000);return}
+      if(!/אלפים$/.test(w)&&!/^[ובלכמ]?אלף$/.test(w))return;
+      const one=/אלף$/.test(w),k=upto(t,i-1),n=k*1000||(one?1000:0);
+      if(mil&&i-at<=5&&/^ו/.test(t[at+1]||'')){out[out.length-1]+=n;mil=0;return} // "מיליון ומאתיים אלף": סכום אחד
+      // "שמונה אלף" הוא כנראה "שמונה מאות אלף" שנבלעה בו מילה (אומרים "שמונת אלפים"), ו"אלף" לבד במטבע זול אינו סביר
+      out.push(one&&((k>1&&k<10)||(!k&&CHEAP[cur]))?0:n);
     });
     return out;
   }
-  const RANGE={k:[1e3,1e5],t:[1e4,1e5],h:[1e5,1e6],m:[1e6,1e7]};
+  /* לכל סכום חשוד בתמלול מחפשים, לפי הסדר, סכום שנאמר ושיש בו אותן ספרות. נמצא: זה המספר. לא נמצא: מציעים ושואלים */
   function zeros(text,words,cur){
-    const found=text.match(LOSTG)||[],sc=scales(words);let sure=true,i=0;const alts=[];
+    const S=said(words,cur).map(n=>n>=1e6&&/מיליון/.test(text)?0:n),bare=n=>String(n).replace(/0+$/,'');let sure=true,k=0;const alts=[];
     const fixed=text.replace(LOSTG,s=>{
-      const v=+s.replace(/,/g,''),d=v/1000,one=d<10,e=sc.length===found.length?sc[i]:found.length===1&&sc.length?sc[0]:null;i++;
-      const up=r=>{let x=v;while(x<RANGE[r][0])x*=10;return x},opts=[v,v*10,v*100].filter(x=>x<1e6);
-      let r=null;
-      if(e&&e.s!=='?'){
-        if(e.s==='k'&&(!e.d||String(d)[0]==e.d))r=v;
-        else if(e.s==='c'&&d===e.d)r=v;
-        else if(e.s==='t'&&one&&(!e.d||String(d)[0]==e.d))r=up('t');
-        else if(e.s==='h'||e.s==='m')r=up(e.s);
-      }
-      if(r===null&&e&&e.s==='?'&&d===1)r=v; // "אלף" לבד
-      if(r===null){sure=false;r=one&&CHEAP[cur]?v*10:v;alts.push({v:r,opts:opts.filter(x=>x!==r)})}
+      const v=+s.replace(/,/g,''),j=S.findIndex((n,i)=>i>=k&&n>=v&&n<=v*1000&&bare(n)===bare(v));
+      if(j>=0){k=j+1;return String(S[j])}
+      sure=false;const r=v<10000&&CHEAP[cur]?v*10:v;alts.push({v:r,opts:[v,v*10,v*100].filter(x=>x<1e6&&x!==r)});
       return String(r);
     });
     return {text:fixed,sure,words,alts};
   }
-  return {make,zeros,scan,LOST};
+  return {make,zeros,said,scan,LOST};
 })();
 if(typeof module!=='undefined')module.exports=VOICE;
